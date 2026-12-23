@@ -38,10 +38,12 @@ Dalla pausa si può fare una foto: la gara si ferma e si gira attorno alla macch
 
 ## Rifare la casa (`pipeline/`)
 
-Python con `bpy`, `xatlas`, `numpy`, `pillow`; Embree 4 e Open Image Denoise 2 per la luce. In ordine: `fetch.py`, `books_atlas.py`, `house.py`, `export.py`, `textures.py`, `floors.py`, `rugs.py`, `bake.py`, `pack.py`, `car.py`, `liveries.py`, `props.py`, `packdyn.py`, `collide.py`, `impacchetta.py` (trasforma i `.bin` nei `.bin.json` che il gioco scarica). I programmi C++ in `pipeline/native` si compilano con la riga scritta in cima a ciascuno. I percorsi partono dalla cartella del progetto (`radice.py`); i materiali scaricati finiscono in `assets_src/`, i dati intermedi in `build/`, Embree e OIDN si cercano in `tools/`.
+Python 3.13 con `bpy` 5.2, `xatlas`, `numpy`, `pillow`, `opencv-python`; Embree 4 e Open Image Denoise 2 in `tools/embree` e `tools/oidn`. Provata su Linux.
 
-Per cambiare il giro basta spostare i punti di `LINE` in `track.js`; per spostare un mobile si cambia `furn.py` e si rifanno `house`, `export`, `textures`, `bake`, `pack`, `collide`, `impacchetta`.
+In ordine: `fetch.py` (scarica circa 650 MB in `assets_src/`), `cielo.py`, `books_atlas.py`, `node tools_dev/dump_line.mjs` (frecce e croci di nastro), `house.py`, `export.py`, `textures.py`, `floors.py`, `rugs.py`, `bake.py 256 4`, `pack.py`, `car.py`, `liveries.py`, `props.py`, `packdyn.py`, `collide.py`, `impacchetta.py` (trasforma i `.bin` nei `.bin.json` che il gioco scarica). I programmi C++ in `pipeline/native` si compilano con la riga scritta in cima a ciascuno. I percorsi partono dalla cartella del progetto (`radice.py`).
+
+Cosa rilanciare dopo ogni tipo di modifica è scritto in `CLAUDE.md`.
 
 ## Prove (`tools_dev/`)
 
-`race.mjs` corre gare intere senza grafica; `human.mjs` guida con riflessi umani e conta gli urti; `play.py` gioca il gioco vero in un browser senza finestra e fa le foto; `pad_test.js` simula i controller; `audio.py` registra il suono.
+`race.mjs` corre gare intere senza grafica; `human.mjs` guida con riflessi umani e conta gli urti; `play.py` gioca il gioco vero in un Chrome senza finestra e fa le foto (serve `playwright`); `pad_test.js` simula i controller; `audio.py` registra il suono.
