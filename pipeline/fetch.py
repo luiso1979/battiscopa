@@ -1,6 +1,8 @@
-"""Scarica da Poly Haven (CC0) modelli glTF, materiali e cielo. Uso: python fetch.py"""
+"""Scarica in assets_src/ tutto quello che serve a rifare la casa: Poly Haven e ambientCG (CC0), caratteri di Google Fonts. Circa 650 MB.
+Uso: python3 fetch.py            tutto
+     python3 fetch.py altro      solo cielo, legni 8K, copertine, ambientCG e caratteri"""
 from radice import RADICE
-import json, os, sys, urllib.request, concurrent.futures as cf
+import json, os, sys, zipfile, urllib.request, concurrent.futures as cf
 SRC=os.environ.get('SRC_DIR',RADICE+'assets_src'); UA={'User-Agent':'Mozilla/5.0 (rc-house build)'}
 MODELS={ # id: risoluzione
  'modern_coffee_table_01':'2k','modern_wooden_cabinet':'2k','modern_arm_chair_01':'2k','mid_century_lounge_chair':'2k','wooden_display_shelves_01':'1k','side_table_01':'1k',
@@ -38,7 +40,21 @@ def tex(i,r):
         else:
             if m in('diff','nor'): print('manca',i,m,list(f)[:20])
     return out
+PH='https://api.polyhaven.com/files/'
+COPERTINE=('book_hardcover_01_cover','book_softcover_01_cover','catalogue_hardcover_01_cover','magazine_01_cover')
+FONT={'ofl/barlowcondensed':('BarlowCondensed-Bold','BarlowCondensed-ExtraBoldItalic','BarlowCondensed-SemiBold'),'ofl/bowlbyone':('BowlbyOne-Regular',),'ofl/pacifico':('Pacifico-Regular',),'ofl/racingsansone':('RacingSansOne-Regular',),'ofl/rubikmonoone':('RubikMonoOne-Regular',),'apache/permanentmarker':('PermanentMarker-Regular',)}
+def altro():
+    out=[(js(PH+'palermo_square')['hdri']['2k']['hdr']['url'],f'{SRC}/hdri/palermo_square_2k.hdr')]
+    for i in ('oak_veneer_01','terrazzo_tiles'): f=js(PH+i); out+=[(f[m]['8k']['jpg']['url'],f'{SRC}/floor8k/{i}_{m}.jpg') for m in ('Diffuse','nor_gl','Rough')]
+    f=js(PH+'decorative_book_set_01'); out+=[(f[k]['1k']['jpg']['url'],f'{SRC}/books/{k}.jpg') for k in f if k.startswith(COPERTINE)]
+    out+=[(f'https://ambientcg.com/get?file={n}_1K-JPG.zip',f'{SRC}/acg/{n}.zip') for n in ACG]
+    return out+[(f'https://raw.githubusercontent.com/google/fonts/main/{d}/{n}.ttf',f'{SRC}/fonts/{n}.ttf') for d,L in FONT.items() for n in L]
+ACG=('Cardboard004','Leather037')
 if __name__=='__main__':
+    solo=sys.argv[1:]==['altro']
     with cf.ThreadPoolExecutor(8) as ex:
-        for r in list(ex.map(lambda a:model(*a),MODELS.items()))+list(ex.map(lambda a:tex(*a),TEX.items())): jobs+=r
-        print(len(jobs),'file'); list(ex.map(lambda a:get(*a),jobs))
+        if not solo:
+            for r in list(ex.map(lambda a:model(*a),MODELS.items()))+list(ex.map(lambda a:tex(*a),TEX.items())): jobs+=r
+        jobs+=altro(); print(len(jobs),'file'); list(ex.map(lambda a:get(*a),jobs))
+    for n in ACG:
+        with zipfile.ZipFile(f'{SRC}/acg/{n}.zip') as z: z.extractall(f'{SRC}/acg/{n}')
