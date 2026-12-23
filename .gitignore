@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+__MACOSX/
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+.DocumentRevisions-V100
+.VolumeIcon.icns
+.apdisk
+
+# Pipeline della casa: roba scaricata, passaggi intermedi, programmi compilati
+/assets_src/
+/build/
+/tools/
+/work/
+/game/assets/*.bin
+
+# Python
+__pycache__/
+*.pyc
