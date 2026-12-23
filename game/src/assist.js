@@ -1,0 +1,8 @@
+// Aiuto alla guida. Due spinte leggere sullo sterzo: segue la piega della pista nella corsia dove sei, e si scosta dai muri.
+// Chi sterza deciso comanda sempre. g: 0 spento, 1 pieno.
+const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+export function assist(c, W, T, str, g) {
+  const v = c.fwd; if (!g || v < .5 || c.on < 2 || c.jam > 0) return str; const R = c.R, p = c.p, l = Math.hypot(c.v[0], c.v[1]) || 1, i = T.idx(c.s + .3), off = clamp(c.d ?? 0, -Math.max(.03, T.left[i] - .14), Math.max(.03, T.right[i] - .14)), ld = .22 + .15 * v, [x, y] = T.at(c.s + ld, off * .92), dx = x - p[0], dy = y - p[1], fx = dx * R[1] + dy * R[4], sx = dx * R[0] + dy * R[3], err = Math.atan2(sx, fx); let ai = 0; if (Math.abs(err) < 1.3) { const k = 2 * Math.sin(err) / (Math.hypot(fx, sx) + .01), t = clamp((v - .6) / 1.3, 0, 1); ai = clamp(clamp(Math.atan(k * .19) / .5, -1, 1) * (1 - t) + clamp(k * v * v / 9.1 + err * .15, -1, 1) * t, -1, 1); }
+  const hx = (R[1] + c.v[0] / l) * .5, hy = (R[4] + c.v[1] / l) * .5, z = p[2] + .012; let L = 0, D = 0; for (const [t, w] of [[.10, .6], [.19, 1], [.30, .8]]) { const d = .10 + v * t, sp = .085 + d * .10; for (const s of [-1, 1]) { const q = W.sdf(p[0] + hx * d + hy * s * sp, p[1] + hy * d - hx * s * sp, z), k = w * (1 - sst(.015, .15, q)); if (s < 0) L += k; else D += k; } }
+  const free = 1 - .55 * Math.abs(str), same = Math.sign(ai) === Math.sign(str) || Math.abs(str) < .15; return clamp(str + (ai - str) * g * .62 * (same ? free : free * .55) + (L - D) / 2.4 * g * .7, -1, 1);
+}

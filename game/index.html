@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Battiscopa, Gran Premio di casa</title>
+<meta name="claude:search" content="Gioco di corse 3D nel browser: macchinine radiocomandate in un appartamento vero. WebGPU, senza motore ne librerie.">
+<meta name="theme-color" content="#14110d">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body data-s="load">
+<canvas id="c" aria-label="Vista della gara"></canvas>
+
+<div id="hud" aria-live="off">
+  <div id="posto"><b id="pos">1°</b><span id="su">/ 6</span><em id="giro">Giro 1 di 3</em></div>
+  <div id="tempi"><b id="tempo">0:00.00</b><span>migliore <i id="migliore">–</i></span><strong id="delta"></strong></div>
+  <canvas id="mappa" aria-hidden="true"></canvas>
+  <div id="motore"><span id="oggnome"></span><div id="oggetto"><div id="ogg"></div><span id="oggtasto"></span></div><p><b id="vel">0</b><small>km/h</small></p><div id="barra2"><i id="carica"></i></div></div>
+  <div id="zona" class="nastro"></div>
+  <div id="msg" role="status"></div>
+  <div id="contromano" class="nastro" hidden>Contromano!</div>
+</div>
+<div id="dita"><div id="d-sterzo"><i></i></div><button id="d-usa">Usa</button><button id="d-mano">Derapa</button><button id="d-freno">Freno</button><button id="d-pausa" data-do="pausa" aria-label="Pausa">II</button></div>
+
+<div id="avviso" role="status"></div><div id="prof" hidden></div>
+<section class="foglio" id="s-load"><h1 class="nastro">Battiscopa</h1><p>Accendo la luce…</p><div id="tacca"><i id="barra"></i></div></section>
+
+<section class="foglio" id="s-menu" hidden><h1 class="nastro">Battiscopa</h1><p class="sotto">Gran Premio di casa. Sei macchinine, quarantadue metri di pavimento, un tavolino da saltare e un divano sotto cui passare.</p>
+  <nav><button class="nastro" data-first data-do="gara">Gara</button><button class="nastro" data-do="prova">Prova a tempo</button><button class="testo" data-do="guida">Come si guida</button><button class="testo" data-do="opzioni">Opzioni</button><button class="testo" data-do="pieno">Schermo intero</button></nav></section>
+
+<section class="foglio" id="s-box" hidden><div id="targa"><button data-do="squadra" data-v="-1" aria-label="Macchinina precedente">‹</button><b id="numero">7</b><button data-do="squadra" data-v="1" aria-label="Macchinina successiva">›</button><h2 id="squadra">Salotto</h2></div>
+  <div id="avv"><fieldset id="passo"><legend id="l-passo">Avversari</legend><button data-do="pick" data-v="level:0">Tranquilli</button><button data-do="pick" data-v="level:1">Svegli</button><button data-do="pick" data-v="level:2">Cattivi</button></fieldset>
+  <fieldset id="giri"><legend>Giri</legend><button data-do="pick" data-v="laps:3">3</button><button data-do="pick" data-v="laps:5">5</button><button data-do="pick" data-v="laps:10">10</button></fieldset></div>
+  <nav><button class="nastro" data-first data-do="via">In pista</button><button class="testo" data-do="menu">Indietro</button></nav></section>
+
+<section class="foglio" id="s-guida" hidden><h2>Come si guida</h2>
+  <fieldset aria-label="Comandi di"><button data-do="tasti" data-v="k">Tastiera</button><button data-do="tasti" data-v="ps">PlayStation</button><button data-do="tasti" data-v="xb">Xbox</button></fieldset><dl></dl><p class="nota" id="notapad">Collega il controller e premi un tasto: lo riconosce da solo. Su un telefono il pollice sinistro sterza e il gas è automatico.</p>
+  <nav><button class="testo" data-first data-do="indietro">Indietro</button></nav></section>
+
+<section class="foglio" id="s-opzioni" hidden><h2>Opzioni</h2>
+  <fieldset><legend>Dettaglio</legend><button data-do="pick" data-v="quality:auto">Auto</button><button data-do="pick" data-v="quality:low">Basso</button><button data-do="pick" data-v="quality:mid">Medio</button><button data-do="pick" data-v="quality:high">Alto</button></fieldset>
+  <fieldset><legend>Mosso della ripresa</legend><button data-do="pick" data-v="motion:true">Sì</button><button data-do="pick" data-v="motion:false">No</button></fieldset>
+  <fieldset><legend>Aiuto allo sterzo</legend><button data-do="pick" data-v="help:true">Sì</button><button data-do="pick" data-v="help:false">No</button></fieldset>
+  <fieldset><legend>Vibrazione del controller</legend><button data-do="pick" data-v="rumble:true">Sì</button><button data-do="pick" data-v="rumble:false">No</button></fieldset>
+  <fieldset><legend><label for="vol">Volume</label></legend><input id="vol" type="range" name="volume" min="0" max="1" step=".05" value=".8"></fieldset>
+  <p class="nota" id="stat"></p><nav><button class="testo" data-first data-do="indietro">Indietro</button></nav></section>
+
+<section class="foglio" id="s-pausa" hidden><h2>Pausa</h2><nav><button class="nastro" data-first data-do="riprendi">Riprendi</button><button class="testo" data-do="rifai">Ricomincia</button><button class="testo" data-do="foto">Fai una foto</button><button class="testo" data-do="opzioni">Opzioni</button><button class="testo" data-do="menu">Torna al menu</button></nav></section>
+
+<section class="foglio" id="s-foto" hidden><nav><button class="testo" data-first data-do="pausa2">Basta foto</button></nav><p class="nota">Trascina per girare intorno, rotella per avvicinarti. Sul controller usa le due levette.</p></section>
+
+<section class="foglio" id="s-fine" hidden><h2 id="esito">Primo!</h2><table><thead><tr><th></th><th></th><th>tempo</th><th>giro migliore</th></tr></thead><tbody id="classifica"></tbody></table><p class="nota" id="nota"></p><nav><button class="nastro" data-first data-do="rifai">Ancora</button><button class="testo" data-do="menu">Torna al menu</button></nav></section>
+
+<section class="foglio" id="s-fail" hidden><h2>Non parte</h2><p></p></section>
+<script>addEventListener("error", e => { if (!window.app) { document.querySelector("#s-load p").textContent = "Un pezzo del gioco non è arrivato. Ricarica la pagina."; } }, true);</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
