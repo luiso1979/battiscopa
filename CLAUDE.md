@@ -5,7 +5,7 @@ Gioco di corse nel browser: sei macchinine radiocomandate in un appartamento. We
 ## Regole
 
 - In `game/` niente librerie, framework, TypeScript, bundler o minificazione: moduli ES serviti così come sono.
-- Il gioco non chiama altri siti. Solo file propri con percorsi relativi; la pagina ospitata blocca il resto senza dare errore. Immagini solo JPEG, PNG o WebP.
+- Il gioco non chiama altri siti. Solo file propri con percorsi relativi: online sta sotto `/battiscopa/`, quindi un percorso che inizia con `/` si rompe. Immagini solo JPEG, PNG o WebP.
 - Interfaccia, commenti e messaggi in italiano. Nei commenti del codice niente accenti, nei testi a schermo sì.
 - Il codice è denso, con righe fino a 1.400 caratteri. Fai modifiche mirate, non riformattare i file.
 - Solo risorse CC0, marchi e squadre inventati. Ogni risorsa nuova va in `CREDITS.md`.
@@ -72,7 +72,7 @@ Dove si regola:
 
 ## Rifare i dati (`pipeline/`)
 
-Serve prima `assets_src/`, che non è incluso: `fetch.py` scarica circa 650 MB. L'ambiente è descritto in `README.md`.
+Serve prima `assets_src/`, che non è nel repository: `fetch.py` scarica circa 650 MB. Anche `build/`, `tools/`, `work/` e i `.bin` restano fuori da git. L'ambiente è descritto in `README.md`.
 
 | Hai cambiato | Rilancia, in ordine |
 |---|---|
@@ -95,10 +95,12 @@ Serve prima `assets_src/`, che non è incluso: `fetch.py` scarica circa 650 MB. 
 5. Se hai toccato il disegno, controlla i tempi con T su una scheda vera. Riferimento: Mac con Chrome, 60 fotogrammi al secondo, 10-13 ms a 2139×1122.
 6. Di' cosa non hai provato. Al 23 dicembre 2026 mancano Safari, Firefox, telefoni, un pad Xbox fisico e i suoni a orecchio.
 
-## Versione ospitata
+## Versioni online
 
-https://claude.ai/artifact/HP9VhhA9NQ26ZjjQiUc3fe. Aggiorna questa, non crearne un'altra.
+La versione principale è su GitHub Pages: https://luiso1979.github.io/battiscopa/
 
-- Carica solo i file cambiati, mai `test/` né i `.bin`: verrebbero serviti come download e chi apre da un link pubblico non li riceverebbe.
-- Limiti: 256 file (ora 224), 32 MiB a file, 64 MiB per invio.
-- Ogni versione nuova ricarica la pagina a chi sta giocando.
+- Ogni push su `main` che tocca `game/` o il workflow va online da solo (`.github/workflows/pages.yml`). Fai prima i controlli qui sopra.
+- Viene pubblicata tutta la cartella `game/`, compresa `game/test/`. Non metterci niente che non debba essere pubblico.
+- Chi gioca scarica i `.bin.json`: se hai rifatto i dati, vanno nel commit insieme al codice che li usa.
+
+Esiste anche una copia su claude.ai, l'artifact «Battiscopa, Gran Premio di casa». Aggiornala solo se te lo chiedono, senza crearne un'altra. Lì valgono limiti in più: 256 file, 32 MiB a file, 64 MiB per invio, niente `.bin`, niente richieste ad altri siti.
