@@ -3,6 +3,7 @@ passi: act:nome[=valore] | sim:secondi | foto:nome[:fotogrammi] | js:codice | do
 import os; RADICE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import asyncio, base64, sys, subprocess, time, os
 from playwright.async_api import async_playwright
+from chrome import avvio
 P,W,H=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); ST=sys.argv[4:]
 HELP="""
 window.sim=(s,dt=1/60)=>{ const n=Math.round(s/dt); for(let i=0;i<n;i++) app.tick(dt); const c=app.G.cars[0]; return `${app.mode}/${app.G.state} t=${app.G.time.toFixed(1)} s=${c.s.toFixed(1)} v=${c.speed.toFixed(1)} pos=${c.pos} giro=${c.lap}`; };
@@ -12,7 +13,7 @@ window.foto=async(w,h,n)=>{ const {device,texture}=await import('/src/gpu.js'); 
 """
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader','--ignore-gpu-blocklist','--no-sandbox','--js-flags=--max-old-space-size=4096'])
+        b=await p.chromium.launch(**avvio())
         cx=await b.new_context(viewport=dict(width=W,height=H),has_touch=bool(os.environ.get('TOUCH'))); pg=await cx.new_page(); seen=set()
         def log(m):
             t=m.text[:600]

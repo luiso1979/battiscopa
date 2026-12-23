@@ -2,10 +2,11 @@
 import os; RADICE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import asyncio, base64, sys, subprocess, time, json, os
 from playwright.async_api import async_playwright
+from chrome import avvio
 OUT,W,N=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); CAMS=[list(map(float,a.split(','))) for a in sys.argv[4:]]; H=W*9//16; PRE=os.environ.get('PRE','')
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--use-vulkan=swiftshader','--ignore-gpu-blocklist','--no-sandbox','--js-flags=--max-old-space-size=4096'])
+        b=await p.chromium.launch(**avvio())
         pg=await b.new_page(viewport=dict(width=400,height=300)); seen=set()
         def log(m):
             t=m.text[:420]
