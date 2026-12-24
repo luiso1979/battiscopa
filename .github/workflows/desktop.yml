@@ -1,7 +1,7 @@
 name: Programma desktop
 
 # Costruisce Battiscopa per Windows, Mac e Linux, lo installa e lo prova su ognuno.
-# Con un'etichetta v0.2.0, o lanciandolo a mano e scrivendo un numero di versione, pubblica i pacchetti nella pagina delle versioni.
+# Con un'etichetta v0.3.0, o lanciandolo a mano e scrivendo un numero di versione, pubblica i pacchetti nella pagina delle versioni.
 # Lanciato a mano senza numero costruisce e basta: i pacchetti restano sette giorni in fondo alla pagina dell'esecuzione.
 on:
   push:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       versione:
-        description: Versione da pubblicare, per esempio 0.2.0 (vuoto = prova e basta)
+        description: Versione da pubblicare, per esempio 0.3.0 (vuoto = prova e basta)
         required: false
         type: string
 
@@ -51,7 +51,9 @@ jobs:
         run: npm version "${VERSIONE#v}" --no-git-tag-version --allow-same-version
       - name: Pacchetti
         working-directory: desktop
-        run: npx electron-builder --publish never ${{ matrix.scelte }}
+        run: |
+          npx electron-builder --publish never ${{ matrix.scelte }}
+          cat dist/latest*.yml # il foglietto che il gioco installato legge per sapere se c'è una versione nuova
       - name: Installa e prova
         timeout-minutes: 12
         run: |
@@ -93,6 +95,8 @@ jobs:
             desktop/dist/Battiscopa-*.dmg
             desktop/dist/Battiscopa-*.AppImage
             desktop/dist/Battiscopa-*.deb
+            desktop/dist/Battiscopa-*.blockmap
+            desktop/dist/latest*.yml
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
@@ -119,3 +123,45 @@ jobs:
           V="${VERSIONE#v}"; ls -lh pacchetti
           if gh release view "v$V" > /dev/null 2>&1; then gh release upload "v$V" pacchetti/* --clobber
           else gh release create "v$V" pacchetti/* --target "$GITHUB_SHA" --title "Battiscopa $V" --notes-file desktop/versione.md; fi
+
+  # chi ha installato la versione di prima riceve davvero questa: la si installa, si aspetta che si scarichi la nuova, la si chiude e si guarda che cosa c'è al suo posto
+  aggiornamento:
+    name: Aggiornamento su ${{ matrix.nome }}
+    needs: pubblica
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: Windows, macchina: windows-latest, file: Windows.exe }
+          - { nome: Linux, macchina: ubuntu-latest, file: Linux.AppImage }
+    runs-on: ${{ matrix.macchina }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FILE: ${{ matrix.file }}
+      APPIMAGE_EXTRACT_AND_RUN: 1
+    steps:
+      - run: |
+          V="${VERSIONE#v}"
+          PRIMA=$(gh release list --exclude-drafts --exclude-pre-releases --json tagName --jq '.[].tagName' | grep -vx "v$V" | head -1 || true)
+          if [ -z "$PRIMA" ]; then echo "Questa è la prima versione: non c'è niente da aggiornare"; exit 0; fi
+          echo "Da $PRIMA a v$V"; gh release download "$PRIMA" --pattern "*-$FILE" --dir prima; gh release download "v$V" --pattern "*-$FILE" --dir dopo
+          case "$RUNNER_OS" in
+            Windows)
+              F=$(ls prima/*); MSYS_NO_PATHCONV=1 "$F" /S
+              G="$LOCALAPPDATA/Programs/battiscopa/Battiscopa.exe"; D="$APPDATA/Battiscopa"; gira() { "$G" "$@"; }
+              fatto() { [ "$(powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$G")').VersionInfo.ProductVersion" | tr -d '\r' | cut -d. -f1-3)" = "$V" ]; } ;;
+            Linux)
+              G="$PWD/$(ls prima/*)"; D="$HOME/.config/Battiscopa"; chmod +x "$G"; gira() { xvfb-run -a "$G" --no-sandbox "$@"; }
+              fatto() { cmp -s "$G" dopo/* || cmp -s prima/*"$V"* dopo/*; } ;;
+          esac
+          gira --finestra > /dev/null 2>&1 &
+          for _ in $(seq 90); do sleep 10; if grep -q 'has been downloaded' "$D/aggiornamenti.txt" 2> /dev/null; then break; fi; done
+          cat "$D/aggiornamenti.txt"
+          gira --esci || true
+          for _ in $(seq 30); do sleep 10; if fatto; then echo "Aggiornata a $V"; exit 0; fi; done
+          echo "::error::chi ha $PRIMA non passa a $V da solo"; exit 1
