@@ -1,0 +1,32 @@
+// Il percorso da vedere mentre si guida: la strada di nastro sul pavimento, l'elenco delle curve, i cartelli ai bordi.
+// Il foglio non e un disegno: ogni punto porta le sue coordinate lungo la pista, e il disegno lo fa nastro() in wgsl_common.js, nitido a qualunque distanza.
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x, PUNTI = 40; // punti per metro del foglio
+export const PERIODO = .9, MEZZA = .34; // metri fra due frecce; mezza larghezza della strada dipinta
+// le curve della pista, in ordine: { da, a, verso (1 destra, -1 sinistra), gradi, k (la piega piu stretta, 1/m), v (velocita prudente nel punto piu lento) }
+export function curve(T) {
+  const n = T.n, m = Math.round(.12 / T.step), K = Float32Array.from({ length: n }, (_, i) => { let q = 0; for (let d = -m; d <= m; d++) q += T.k[(i + d + n) % n]; return q / (2 * m + 1); }), L = []; let i0 = 0; while (i0 < n && Math.abs(K[i0]) > .45) i0++;
+  for (let j = 0, c = null; j <= n; j++) { const i = (i0 + j) % n, k = K[i], s = i0 + j; if (j < n && Math.abs(k) > .45 && (!c || Math.sign(k) === -c.verso)) { c ??= { da: s, verso: -Math.sign(k), gradi: 0, k: 0, v: 9 }; c.a = s; c.gradi += Math.abs(k) * T.step * 57.2958; c.k = Math.max(c.k, Math.abs(k)); c.v = Math.min(c.v, T.vt?.[i] ?? 9); } else if (c) { const p = L.at(-1); if (p && p.verso === c.verso && (c.da - p.a) * T.step < .45) { p.a = c.a; p.gradi += c.gradi; p.k = Math.max(p.k, c.k); p.v = Math.min(p.v, c.v); } else L.push(c); c = null; if (j < n && Math.abs(k) > .45) j--; } }
+  return L.filter(c => c.gradi > 26).map(c => ({ ...c, da: c.da * T.step, a: c.a * T.step })); // a puo superare la lunghezza del giro: la curva sta a cavallo del via
+}
+// quanto e stretta la curva che c'e in s o che comincia entro `prima` metri: 0 diritto, da .35 a 1, col segno del verso
+const piega = (C, L, s, prima) => { let o = 0; for (const c of C) { const u = ((s - c.da + prima) % L + L) % L; if (u < c.a - c.da + prima) { const g = clamp((c.k - .45) / 1.5 + (c.gradi - 60) / 260, .35, 1); if (g > Math.abs(o)) o = g * c.verso; } } return o; };
+// il foglio per la scheda grafica: quattro numeri fra -1 e 1 per punto (coseno e seno della fase fra due frecce, scarto in mezze corsie / 1.25, piega)
+export function foglio(G) {
+  const { T, W, M } = G, C = G.curve, [x0, y0, dw, dh] = M.dim, due = M.piani[1] < 50, w = Math.min(2048, Math.round(dw * PUNTI)), h = Math.min(2048, Math.round(dh * PUNTI)), N = w * h * (due ? 2 : 1), D = new Float32Array(N).fill(9), S = new Float32Array(N), O = new Int8Array(N * 4), n = T.n, P = T.L / Math.round(T.L / PERIODO), g = {}, px = w / dw, py = h / dh;
+  // mezza larghezza da ogni lato, lisciata: dove lo spazio e poco la strada si stringe
+  const lato = A => { const r = Math.round(.35 / T.step), B = A.map((_, i) => { let m = 9; for (let d = -r; d <= r; d++) m = Math.min(m, A[(i + d + n) % n]); return clamp(m - .03, .15, MEZZA); }); return B.map((_, i) => { let q = 0; for (let d = -r; d <= r; d++) q += B[(i + d + n) % n]; return q / (2 * r + 1); }); }, E = [lato(T.left), lato(T.right)], K = Float32Array.from({ length: Math.round(T.L / P) }, (_, c) => piega(C, T.L, c * P, .9)), I = new Int32Array(N).fill(-1);
+  for (let i = 0; i < n; i++) { const x = T.x[i], y = T.y[i], su = due && T.z[i] > M.piani[1], b = su ? M.piani[2] : M.piani[0], z = W.ground(x, y, T.z[i] + .3, g).z; if (Math.abs(W.ground(x, y, b + .25, g).z - z) > .1 && Math.abs(z - b) > .1) continue; // su rampe, tavoli e soppalchi il nastro non c'e
+    const u = (x - x0) * px, v = (y0 + dh - y) * py, r = .46 * px, k0 = su ? w * h : 0; for (let b = Math.max(0, Math.ceil(v - r)); b <= Math.min(h - 1, v + r); b++) for (let a = Math.max(0, Math.ceil(u - r)); a <= Math.min(w - 1, u + r); a++) { const d = ((a + .5 - u) / px) ** 2 + ((b + .5 - v) / py) ** 2, k = k0 + b * w + a; if (d < D[k]) { D[k] = d; I[k] = i; } } }
+  for (let k = 0; k < N; k++) { const i = I[k]; if (i < 0) continue; const a = k % w, q = k % (w * h), b = (q - a) / w, x = x0 + (a + .5) / px, y = y0 + dh - (b + .5) / py, dx = x - T.x[i], dy = y - T.y[i], s = i * T.step + dx * T.tx[i] + dy * T.ty[i], d = dx * T.ty[i] - dy * T.tx[i], R = d > 0 ? 1 : 0, e = d / E[R][i], c = Math.floor(((s % T.L) + T.L) % T.L / P) % K.length, pg = K[c], aperto = (R ? T.right : T.left)[i] > MEZZA + .06;
+    // le righe ai lati solo dove serve: nelle curve e dove non c'e gia un muro a dirlo
+    if (Math.abs(e) > (pg || aperto ? 1.2 : .56)) continue; let bordo = false; for (const q of [1, w]) for (const z of [k - q, k + q]) { const j = I[z]; if (j >= 0) { let u = Math.abs(j - i); u = Math.min(u, n - u); if (u * T.step > .7) bordo = true; } } if (bordo) continue; // dove due tratti si toccano, un filo di pavimento
+    const f = s / P * 6.283185; O[k * 4] = Math.round(127 * Math.cos(f)); O[k * 4 + 1] = Math.round(127 * Math.sin(f)); O[k * 4 + 2] = Math.round(clamp(e / 1.25, -1, 1) * 127); O[k * 4 + 3] = Math.round(pg * 127); }
+  return { w, h: due ? h * 2 : h, dati: O };
+}
+// cartelli con le frecce, sul bordo di fuori delle curve, girati verso chi arriva: { x, y, z, a, verso }
+export function cartelli(G) {
+  const { T, W } = G, g = {}, L = []; for (const c of G.curve) { if (c.gradi < 38) continue; const lung = c.a - c.da, m = clamp(Math.round(c.gradi / 48), 1, 4); let messi = 0; for (let j = 0; j < 9 && messi < m; j++) { const s = c.da + Math.min(lung, .35 + j * .32); if (s > c.a + .01 || (j && s === c.a)) break; for (const f of [.46, .40, .56, .70]) { const [x, y] = T.at(s, -c.verso * f), z = W.ground(x, y, T.zat(s) + .3, g).z; if (Math.abs(z - W.ground(T.x[T.idx(s)], T.y[T.idx(s)], T.zat(s) + .3, g).z) > .05 || W.sdf(x, y, z + .07) < .10 || L.some(q => Math.hypot(q.x - x, q.y - y) < .30 && Math.abs(q.z - z) < .5)) continue; let vicino = false; for (let i = 0; i < T.n; i += 2) { if (Math.abs(T.z[i] - T.zat(s)) < .5 && Math.hypot(T.x[i] - x, T.y[i] - y) < .33) { vicino = true; break; } } if (vicino) continue; const [px, py] = T.at(s - 1.5); L.push({ x, y, z, a: Math.atan2(-(x - px), y - py), verso: c.verso }); messi++; break; } } }
+  return L.slice(0, 30);
+}
+// la prossima curva per chi sta in s: { c, manca (metri, 0 se ci sei gia dentro) }
+export function prossima(G, s) { const L = G.T.L; let o = null; for (const c of G.curve) { const u = ((s - c.da) % L + L) % L, l = c.a - c.da; if (u < l * .72) return { c, manca: 0 }; const q = L - u; if (!o || q < o.manca) o = { c, manca: q }; } return o; }

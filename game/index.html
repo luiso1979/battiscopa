@@ -18,7 +18,7 @@
 <div id="avviso" role="status"></div><div id="prof" hidden></div>
 <section class="foglio" id="s-load"><h1 class="nastro">Battiscopa</h1><h2></h2><p>Accendo la luce…</p><div id="tacca"><i id="barra"></i></div></section>
 
-<section class="foglio" id="s-menu" hidden><h1 class="nastro">Battiscopa</h1><p class="sotto">Gran Premio di casa. Sei macchinine radiocomandate, da soli o in due, e una casa intera da attraversare.</p>
+<section class="foglio" id="s-menu" hidden><button class="testo" id="novita" data-do="aggiorna" hidden></button><h1 class="nastro">Battiscopa</h1><p class="sotto">Gran Premio di casa. Sei macchinine radiocomandate, da soli o in due, e una casa intera da attraversare.</p>
   <nav><button class="nastro" data-first data-do="campionato">Campionato</button><button class="nastro" data-do="gara">Gara</button><button class="nastro" data-do="due">Due giocatori</button><button class="nastro" data-do="prova">Prova a tempo</button><button class="testo" data-do="guida">Come si guida</button><button class="testo" data-do="opzioni">Opzioni</button><button class="testo" data-do="pieno">Schermo intero</button><button class="testo" data-do="chiudi" hidden>Esci dal gioco</button></nav></section>
 
 <section class="foglio" id="s-mappa" hidden><h2>Dove si corre?</h2><div id="case"></div><nav><button class="testo" data-do="menu">Indietro</button></nav></section>
@@ -56,9 +56,11 @@
 <section class="foglio" id="s-opzioni" hidden><h2>Opzioni</h2>
   <fieldset><legend>Dettaglio</legend><button data-do="pick" data-v="quality:auto">Auto</button><button data-do="pick" data-v="quality:low">Basso</button><button data-do="pick" data-v="quality:mid">Medio</button><button data-do="pick" data-v="quality:high">Alto</button></fieldset>
   <fieldset><legend>Mosso della ripresa</legend><button data-do="pick" data-v="motion:true">Sì</button><button data-do="pick" data-v="motion:false">No</button></fieldset>
+  <fieldset><legend>Percorso segnato</legend><button data-do="pick" data-v="segni:true">Sì</button><button data-do="pick" data-v="segni:false">No</button></fieldset>
   <fieldset><legend>Aiuto allo sterzo</legend><button data-do="pick" data-v="help:true">Sì</button><button data-do="pick" data-v="help:false">No</button></fieldset>
   <fieldset><legend>Garage</legend><button data-do="pick" data-v="tutto:false">Solo quello che ho vinto</button><button data-do="pick" data-v="tutto:true">Tutto aperto</button></fieldset>
-  <fieldset><legend>Vibrazione del controller</legend><button data-do="pick" data-v="rumble:true">Sì</button><button data-do="pick" data-v="rumble:false">No</button></fieldset>
+  <fieldset><legend>Vibrazione del controller</legend><button data-do="pick" data-v="rumble:0">No</button><button data-do="pick" data-v="rumble:1">Leggera</button><button data-do="pick" data-v="rumble:2">Forte</button></fieldset>
+  <fieldset><legend>Sviluppatore</legend><button data-do="pick" data-v="svil:false">No</button><button data-do="pick" data-v="svil:true">Sì</button><button data-do="diagnosi" hidden>Copia la diagnosi</button></fieldset>
   <fieldset class="suono"><legend>Suono</legend><label>Rumori<input id="vol" type="range" name="volume" min="0" max="1" step=".05" value=".8"></label><label>Musica<input id="mus" type="range" name="musica" min="0" max="1" step=".05" value=".7"></label></fieldset>
   <p class="nota" id="stat"></p><nav><button class="testo" data-first data-do="indietro">Indietro</button></nav></section>
 
@@ -66,7 +68,7 @@
 
 <section class="foglio" id="s-foto" hidden><nav><button class="testo" data-first data-do="pausa2">Basta foto</button></nav><p class="nota">Trascina per girare intorno, rotella per avvicinarti. Sul controller usa le due levette.</p></section>
 
-<section class="foglio" id="s-fine" hidden><h2 id="esito">Primo!</h2><blockquote id="detto" hidden></blockquote><div id="premio" hidden><img alt="" draggable="false"><div><small></small><b></b><span></span></div></div><table><thead><tr><th></th><th></th><th>tempo</th><th>giro migliore</th></tr></thead><tbody id="classifica"></tbody></table><p class="nota" id="nota"></p><nav><button class="nastro" id="e-avanti" data-do="capitolo" hidden>Avanti</button><button class="nastro" id="e-ancora" data-first data-do="rifai">Ancora</button><button class="testo" data-do="sposta">Cambia posto</button><button class="testo" data-do="banco">Banco da lavoro</button><button class="testo" id="e-esci" data-do="esci">Torna al menu</button></nav></section>
+<section class="foglio" id="s-fine" hidden><h2 id="esito">Primo!</h2><blockquote id="detto" hidden></blockquote><div id="premio" hidden><img alt="" draggable="false"><div><small></small><b></b><span></span><button class="testo" id="e-monta" data-do="montapremio" hidden>Montalo</button></div></div><table><thead><tr><th></th><th></th><th>tempo</th><th>giro migliore</th></tr></thead><tbody id="classifica"></tbody></table><p class="nota" id="nota"></p><nav><button class="nastro" id="e-avanti" data-do="capitolo" hidden>Avanti</button><button class="nastro" id="e-ancora" data-first data-do="rifai">Ancora</button><button class="testo" data-do="sposta">Cambia posto</button><button class="testo" data-do="banco">Banco da lavoro</button><button class="testo" id="e-esci" data-do="esci">Torna al menu</button></nav></section>
 
 <section class="foglio" id="s-fail" hidden><h2>Non parte</h2><p></p><nav><button class="nastro" data-first data-do="ricarica">Riprova</button><button class="testo" data-do="chiudi" hidden>Esci dal gioco</button></nav></section>
 <script>addEventListener("error", e => { if (!window.app) { document.querySelector("#s-load p").textContent = "Un pezzo del gioco non è arrivato. Ricarica la pagina."; } }, true);</script>

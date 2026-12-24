@@ -4,7 +4,7 @@ struct Frame{ vp:mat4x4f, vpn:mat4x4f, vpp:mat4x4f, ivp:mat4x4f, sunM:mat4x4f, d
 // cam.w tempo; sunE.w cielo; par: fotogramma, passata (0 vista, 1 specchio, 2 sfera), lunghezza focale in pixel, numero di ostacoli; sunS: mezza larghezza, mezza altezza, profondita, 1/pixel; dynS idem; fog: raggi nell'aria, durata del fotogramma, forza della fiamma del camino
 // m0: angolo e 1/misura del riquadro della mappa; m1: base bassa, soglia, base alta, numero di fasce; m2: passo del volume, luce che si spegne (0..1), numero di luci, quota dello specchio;
 // m6: palla a specchi, posizione e forza (0 niente); m7: il solaio che la nasconde: aperto per x < m7.x oppure y > m7.y, a quota m7.z; tramezzo del piano di sopra a y m7.w
-// m3: rettangolo fuori dal quale c'e il sole pieno; m4: rettangolo dei raggi nell'aria; m5: numero di sfere, -, notte, quanto e chiaro il cielo visto dalle finestre
+// m3: rettangolo fuori dal quale c'e il sole pieno; m4: rettangolo dei raggi nell'aria; m5: numero di sfere, strada di nastro (0 niente), notte, quanto e chiaro il cielo visto dalle finestre
 struct Mat{ t:vec4f, e:vec4f, f:vec4f, g:vec4f }; // t: tinta, ruvidita; e: luce propria (negativa: si spegne con la seconda luce), metallo; f: rilievo, trasparenza della stoffa, pavimento speciale, foto (1 colore, 2 rilievo); g: velluto, vernice, segni (0 gomma, 1 neve, 2 terra), specchio
 struct Probe{ lo:vec4f, hi:vec4f, c:vec4f, s0:vec4f, s1:vec4f }; // scatola della stanza, centro + luce, dove vale
 struct Occ{ c:vec4f, x:vec4f, y:vec4f, z:vec4f }; // centro+raggio; assi + mezze misure
@@ -29,6 +29,7 @@ struct Lamp{ p:vec4f, d:vec4f, c:vec4f, q:vec4f, m:mat4x4f }; // fari: posizione
 @group(0) @binding(17) var tTrk:texture_2d<f32>;
 @group(0) @binding(18) var tCar:texture_cube<f32>;
 @group(0) @binding(19) var tHead:texture_depth_2d;
+@group(0) @binding(20) var tStr:texture_2d<f32>;
 const PI=3.14159265;
 fn lum(c:vec3f)->f32{ return dot(c,vec3f(.2126,.7152,.0722)); }
 fn sq(x:f32)->f32{ return x*x; }
@@ -45,6 +46,13 @@ fn volume(p:vec3f)->SH{ let hi=p.z>F.m1.y; let t=clamp((log2(1+max(p.z-select(F.
 fn lightmap(u:vec2f)->vec3f{ var c=textureSampleLevel(tLM,sLin,u,0,0).rgb; if(F.m2.z>1){ c+=textureSampleLevel(tLM,sLin,u,1,0).rgb*F.m2.y; } return c; }
 // dove si legge la mappa dei segni: con due piani, uno sopra l'altro nella stessa immagine
 fn trkUV(w:vec3f)->vec2f{ let u=(w.xy-F.m0.xy)*F.m0.zw; if(F.m1.w>1){ return vec2f(u.x,(1-u.y+select(0.,1.,w.z>F.m1.y))*.5); } return vec2f(u.x,1-u.y); }
+// la strada di nastro: colore e quanto copre. tStr porta coordinate (strada.js): coseno e seno della fase fra due frecce, scarto in mezze corsie / 1.25, piega con segno
+fn nastro(w:vec3f)->vec4f{ let q=textureSampleLevel(tStr,sLin,trkUV(w),0); let d=q.z*1.25; let fv=fwidth(d)*.75+.004; let fp=length(vec2f(length(dpdx(q.xy)),length(dpdy(q.xy))))*.12+.002; if(F.m5.y<=0.||dot(q.xy,q.xy)<.4||min(abs(w.z-F.m1.x),abs(w.z-F.m1.z))>.6){ return vec4f(0); }
+  let v=abs(d); let k=abs(q.w); let cur=k>.1; let p=fract(atan2(q.y,q.x)/6.2831853+1.); let S=smoothstep(vec4f(.84,.90,1.00,1.05)-vec4f(select(0.,.04,cur),select(0.,.05,cur),0,0)-fv,vec4f(.84,.90,1.00,1.05)-vec4f(select(0.,.04,cur),select(0.,.05,cur),0,0)+fv,vec4f(v));
+  var c=vec3f(.012); var a=S.x*(1-S.w)*.85; let riga=S.y*(1-S.z); var t=vec3f(.80,.78,.72); if(cur){ let st=smoothstep(.5-fp*8.,.5+fp*8.,abs(fract(p*5.)-.5)*2.); t=mix(vec3f(.62,.025,.015),vec3f(.80,.78,.72),st); } c=mix(c,t,riga); a=max(a,riga);
+  // frecce: una ogni periodo sui diritti, due e piu grosse nelle curve, dal giallo al rosso secondo quanto stringono
+  let n=select(1.,2.,cur); let u=fract(p*n); let fu=fp*n; let hw=select(.40,.56,cur); let punta=.90-min(v/hw,1.4)*select(.30,.44,cur); let gr=select(.20,.36,cur); let b=select(.045,.07,cur);
+  let f1=(1-smoothstep(hw-fv,hw+fv,v))*smoothstep(punta-gr-fu,punta-gr+fu,u)*(1-smoothstep(punta-fu,punta+fu,u)); let f0=(1-smoothstep(hw+.06-fv,hw+.06+fv,v))*smoothstep(punta-gr-b-fu,punta-gr-b+fu,u)*(1-smoothstep(punta+b-fu,punta+b+fu,u)); if(f0>0.){ let g=mix(vec3f(.86,.58,.03),vec3f(.86,.10,.02),sat((k-.35)*1.5)); c=mix(c,mix(vec3f(.012),g,f1/max(f0,1e-3)),f0); a=max(a,f0*.92); } return vec4f(c,a); }
 fn shB(s:SH,n:vec3f)->vec3f{ let v=vec4f(.282095,.325735*n); return max(vec3f(dot(s.r,v),dot(s.g,v),dot(s.b,v)),vec3f(.0)); }
 fn shDir(s:SH)->vec4f{ let d=.2126*s.r.yzw+.7152*s.g.yzw+.0722*s.b.yzw; let l=length(d); return vec4f(d/max(l,1e-6),sat(l/max(1e-6,1.7320508*(.2126*s.r.x+.7152*s.g.x+.0722*s.b.x)))); }
 const PD=array<vec2f,16>(vec2f(-.942,-.399),vec2f(.946,-.769),vec2f(-.094,-.929),vec2f(.345,.294),vec2f(-.916,.458),vec2f(-.815,-.879),vec2f(-.383,.277),vec2f(.975,.756),vec2f(.443,-.975),vec2f(.537,-.474),vec2f(-.265,-.418),vec2f(.792,.191),vec2f(-.242,.997),vec2f(-.814,.914),vec2f(.200,.786),vec2f(.143,-.141));
@@ -83,7 +91,7 @@ fn headlights(w:vec3f,n:vec3f,v:vec3f,alb:vec3f,rough:f32)->vec3f{ var s=vec3f(0
 `;
 export const FLOORS = `
 struct Surf{ a:vec3f, r:f32, n:vec3f, m:f32 };
-fn marks(w:vec3f,s0:Surf,kind:f32)->Surf{ var s=s0; let u=trkUV(w); let t=textureSampleLevel(tTrk,sLin,u,0); if(kind>2.5){ s.a*=1-t.b*(.22+.22*vn(w.xy*90)); return s; } if(kind>.5&&kind<1.5){ let g=h22(floor(w.xy*720.)+3.); let q=step(.965,g.x)*sat(1.6-length(F.cam.xyz-w)); s.n=normalize(s.n+vec3f(g.y-.5,fract(g.y*7.3)-.5,0)*q*1.1); s.r=mix(s.r,.16,q); } if(t.r+t.g+t.a<=.004){ return s; }
+fn marks(w:vec3f,s0:Surf,kind:f32)->Surf{ var s=s0; let T=nastro(w); if(T.a>0.){ let k=T.a*(.86+.14*vn(w.xy*140)); s.a=mix(s.a,T.rgb,k); s.r=mix(s.r,.46,k); s.n=normalize(mix(s.n,vec3f(0,0,1),k*.6)); s.m*=1-k; } let u=trkUV(w); let t=textureSampleLevel(tTrk,sLin,u,0); if(kind>2.5){ s.a*=1-t.b*(.22+.22*vn(w.xy*90)); return s; } if(kind>.5&&kind<1.5){ let g=h22(floor(w.xy*720.)+3.); let q=step(.965,g.x)*sat(1.6-length(F.cam.xyz-w)); s.n=normalize(s.n+vec3f(g.y-.5,fract(g.y*7.3)-.5,0)*q*1.1); s.r=mix(s.r,.16,q); } if(t.r+t.g+t.a<=.004){ return s; }
   if(kind>.5){ let e=1.2/vec2f(textureDimensions(tTrk)); let gx=textureSampleLevel(tTrk,sLin,u+vec2f(e.x,0),0).r-textureSampleLevel(tTrk,sLin,u-vec2f(e.x,0),0).r; let gy=textureSampleLevel(tTrk,sLin,u-vec2f(0,e.y),0).r-textureSampleLevel(tTrk,sLin,u+vec2f(0,e.y),0).r; let snow=kind<1.5; let k=t.r*(.8+.4*vn(w.xy*180)); s.n=normalize(s.n+vec3f(gx,gy,0)*select(.7,1.1,snow)); s.a=mix(s.a,s.a*select(vec3f(.66,.63,.60),vec3f(.74,.82,.92),snow),min(k,1.)); s.r=mix(s.r,select(.95,.45,snow),k*.7); return s; }
   let k=t.r*(.75+.5*vn(w.xy*260)); s.a=mix(s.a,s.a*.16+vec3f(.004),min(k,.85)); s.r=mix(s.r,.42,min(k,1.)*.6); let m=smoothstep(.05,.5,t.g*(.6+.8*vn(w.xy*170))); s.a=mix(s.a,vec3f(.80,.79,.76),m*.62); s.r=mix(s.r,.07,m); s.n=normalize(mix(s.n,vec3f(0,0,1),m*.7)); let d=smoothstep(.04,.75,t.a*(.45+1.1*vn(w.xy*210))); s.a=mix(s.a,F.spare[0].rgb,d*.8); s.r=mix(s.r,F.spare[0].a,d); return s; }
 // rovere a spina di pesce: assi 9 x 54 cm prese a caso da un atlante di 12, girate e ribaltate

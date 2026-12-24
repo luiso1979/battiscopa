@@ -21,7 +21,7 @@ fn sunRug(w:vec3f,rot:f32)->f32{ let q=F.sunM*vec4f(w,1); let uv=vec2f(q.x*.5+.5
   let pu=((c+.5)*sp-R.box.xy)/sz; var a=textureSampleLevel(tP,sLin,vec2f(pu.x,pu.y),clamp(log2(foot/sp*1.2),0.,6.)).rgb*(.80+.42*r.x);
   let lm=vec2f(dot(R.m0.xyz,vec3f(w.xy,1)),dot(R.m1.xyz,vec3f(w.xy,1))); var B=lightmap(lm); let n=normalize(vec3f(lean*1.1+q*.75*(1-far),1)); let sh=volume(w+vec3f(0,0,.03)); let dom=shDir(sh); B*=clamp(lum(shB(sh,n))/max(lum(shB(sh,vec3f(0,0,1))),1e-5),.5,1.6); let mv=moving(w,vec3f(0,0,1),dom);
   let occ=mix(.26,1.08,mix(pow(k,.8),.78,far)); let rot=noise(i.c.xy); var s=vec3f(0); if(F.sunD.w>0){ var v=sunRug(w+vec3f(0,0,.002),rot); if(v>0){ v*=sunMoving(w,rot); } s=F.sunE.rgb/PI*v*mix(max(dot(n,F.sunD.xyz),0.)*.6+.25,F.sunD.z,far)*mix(.45,1.1,mix(k,.8,far)); }
-  let V=normalize(F.cam.xyz-w); let nv=max(dot(n,V),0.); a=mix(a,vec3f(.78,.76,.72),trk.g*.75); var col=a*(B*mv*occ+s)+a*(B*mv+s*.5)*pow(1-nv,3.)*.45*occ+headlights(w,n,V,a*occ,.9);
+  let V=normalize(F.cam.xyz-w); let nv=max(dot(n,V),0.); a=mix(a,vec3f(.78,.76,.72),trk.g*.75); let T=nastro(vec3f(w.xy,R.h.x)); a=mix(a,T.rgb,T.a*.92); var col=a*(B*mv*occ+s)+a*(B*mv+s*.5)*pow(1-nv,3.)*.45*occ+headlights(w,n,V,a*occ,.9);
   let a0=F.vpn*vec4f(w,1); return FO2(vec4f(col,1),vec2f(0)); }
 `;
 // ---------------------------------------------------------------- pulviscolo e sbuffi

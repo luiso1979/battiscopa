@@ -11,7 +11,7 @@ const TINTE = [[[1, 1, 1], [1, 1, 1]], [[1.9, 1.35, .62], [.50, .95, 1.5]]];
 const PILA = 2; // quanto sono ingrandite le pile rispetto a una stilo vera
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, ONE = [1, 1, 1], S = s => new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]);
 export class Stage {
-  constructor(G, D, F, R) { Object.assign(this, { G, D, F, R, M: G.M }); this.view = []; this.t = 0; this.only = null; }
+  constructor(G, D, F, R) { Object.assign(this, { G, D, F, R, M: G.M }); this.view = []; this.molle = []; this.t = 0; this.only = null; }
   // copia dell'auto spostata avanti del resto di passo: niente scatti fra fisica e schermo
   ghost(c, i, a) { let g = this.view[i]; if (!g) { g = this.view[i] = new Car(c.W, i); g.fx = [0, 0, 0, 0]; g.pv = [0, 0, 0]; g.lamp = 0; g.jolt = 0; } const q = c.q, w = c.w; g.src = c; for (let k = 0; k < 3; k++) { g.p[k] = c.p[k] + c.v[k] * a; g.v[k] = c.v[k]; } const hx = w[0] * a * .5, hy = w[1] * a * .5, hz = w[2] * a * .5, [x, y, z, s] = q, o = g.q; o[0] = x + hx * s + hy * z - hz * y; o[1] = y + hy * s + hz * x - hx * z; o[2] = z + hz * s + hx * y - hy * x; o[3] = s - hx * x - hy * y - hz * z; const l = 1 / Math.hypot(...o); for (let k = 0; k < 4; k++) o[k] *= l; g.rot(); g.on = c.on; g.cz = c.cz; g.boost = c.boost; g.team = c.team; return g; }
   light(p) { return this.R.lumAt([p[0], p[1], p[2] + .05]); }
@@ -27,6 +27,8 @@ export class Stage {
     });
     // chi tiene il telecomando: il busto segue la macchinina e si piega con lo sterzo; se gli passa dietro si gira tutto
     for (const g of G.gente) { const v = this.view[g.c.id]; if (!v) continue; const q = v.p; g.busto ??= 0; g.su ??= 0; let a = Math.atan2(g.p[0] - q[0], q[1] - g.p[1]) - g.a; a -= Math.round(a / 6.283185) * 6.283185; g.gira = Math.abs(a) > 1.15 ? 1 : Math.abs(a) < .35 ? 0 : g.gira ?? 0; if (g.gira && G.state !== 'menu') g.a += clamp(a, -1, 1) * Math.min(1, dt * 1.6); g.busto += (clamp(a, -.72, .72) - g.busto) * (1 - Math.exp(-dt * 3.4)); g.su += (g.c.steer * .13 - g.su) * (1 - Math.exp(-dt * 6)); }
+    // i cartelli delle curve si piegano se ci si passa sopra, e tornano su da soli
+    if (dt > 0) (G.cartelli ?? []).forEach((q, i) => { const m = this.molle[i] ??= [0, 0]; let giu = 0; for (const c of G.cars) { const dx = c.p[0] - q.x, dy = c.p[1] - q.y; if (dx * dx + dy * dy < .030 && Math.abs(c.p[2] - q.z) < .15) giu = Math.sign(-Math.sin(q.a) * c.v[0] + Math.cos(q.a) * c.v[1]) || 1; } const h = Math.min(dt, .03); m[1] += ((giu ? giu * 1.35 - m[0] : -m[0]) * (giu ? 900 : 190) - m[1] * (giu ? 50 : 9)) * h; m[0] = clamp(m[0] + m[1] * h, -1.45, 1.45); });
     if (this.M.notte) this.R.heads = G.cars.filter(c => c.human).map(c => { const g = this.view[c.id], Q = g.R, p = g.pt([0, .134, .034], [0, 0, 0]), d = V.norm([Q[1] - Q[2] * .06, Q[4] - Q[5] * .06, Q[7] - Q[8] * .06]), b = V.mul(d, -1), r = V.norm(V.cross([Q[2], Q[5], Q[8]], b)); return { p, r: 5.2, vp: mm(perspStd(1.5, 1, .02, 6), viewFrom(p, r, V.cross(b, r), b)) }; });
   }
   // pezzi da disegnare, ombre di contatto e fari per la vista del giocatore v
@@ -38,7 +40,7 @@ export class Stage {
       if (g.lamp > .03) { const io = notte && c.human, p = g.pt(io ? [0, .134, .034] : [0, .128, .030], [0, 0, 0]), q = notte ? .06 : .10, d = V.norm([Q[1] - Q[2] * q, Q[4] - Q[5] * q, Q[7] - Q[8] * q]), k = g.lamp * (notte ? io ? notte.faro ?? .5 : notte.altri ?? .26 : .16); lamps.push([[...p, notte ? 5.2 : 2.6, ...d, notte ? .79 : .80, k * 1.05, k, k * .86, 0], io ? c.id === v ? -2 : -1 : V.len(V.sub(p, R.eye ?? p)), io ? c.id : -1]); }
     });
     G.gente.forEach((g, i) => { const io = g.chi === 'io'; D.persona({ ...g, tinta: io ? TINTE[g.c.id] : null }, 'u' + i); const s = Math.sin(g.a), k = Math.cos(g.a); for (const l of [-1, 1]) near.push([V.len(V.sub(g.p, D.focus ?? g.p)) ** 2, [g.p[0] + k * l * .105 - s * .07, g.p[1] + s * l * .105 + k * .07, g.p[2] + .05, .17, k, s, 0, .058, -s, k, 0, .155, 0, 0, 1, .055]]); });
-    G.frecce.forEach(([x, y, z, a], i) => D.add('freccia', chain(T(x, y, z), RZ(a)), 'f' + i, 0, ONE, MP.nastro ?? [.80, .52, .05]));
+    if (R.opt.strada) { const o = D.focus ?? [0, 0, 0]; (G.cartelli ?? []).forEach((q, i) => { if (Math.hypot(q.x - o[0], q.y - o[1]) < 9) D.add(q.verso > 0 ? 'curva_dx' : 'curva_sx', chain(T(q.x, q.y, q.z), RZ(q.a), RX(-(this.molle[i]?.[0] ?? 0) - .06)), 'q' + i, 0, ONE, [.92, .62, .03]); }); } else G.frecce.forEach(([x, y, z, a], i) => D.add('freccia', chain(T(x, y, z), RZ(a)), 'f' + i, 0, ONE, MP.nastro ?? [.80, .52, .05]));
     for (const m of G.mobili) { const h = m.s.h, Q = m.R; D.add(m.k, m.m.fisso ? fromQuat([m.p[0], m.p[1], m.terra], m.q) : fromQuat(m.p, m.q), 'm' + m.k, m.k === 'balla' ? D.strato('ballina') : D.strato(m.k), ONE, m.m.col ?? ONE, 3); occ.push([...m.p, m.rad, Q[0], Q[3], Q[6], h[0], Q[1], Q[4], Q[7], h[1], Q[2], Q[5], Q[8], h[2]]); }
     G.tele.forEach((w, i) => { if (w.t < 1) D.add('tela', chain(T(w.x, w.y, w.z), RZ(w.a), S((w.r / .36) * (w.t > 0 ? 1 - w.t : 1))), 'w' + i, 0, ONE, ONE, 0); });
     const q = G.robot; if (q) { D.add('robot', chain(T(q.x, q.y, 0), RZ(q.a)), 'rob', 0, ONE, ONE, 3 + 1.5 * Math.sin(this.t * 3)); occ.push([q.x, q.y, .05, .175, 1, 0, 0, .148, 0, 1, 0, .148, 0, 0, 1, .036]); }
