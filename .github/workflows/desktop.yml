@@ -1,0 +1,121 @@
+name: Programma desktop
+
+# Costruisce Battiscopa per Windows, Mac e Linux, lo installa e lo prova su ognuno.
+# Con un'etichetta v0.2.0, o lanciandolo a mano e scrivendo un numero di versione, pubblica i pacchetti nella pagina delle versioni.
+# Lanciato a mano senza numero costruisce e basta: i pacchetti restano sette giorni in fondo alla pagina dell'esecuzione.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      versione:
+        description: Versione da pubblicare, per esempio 0.2.0 (vuoto = prova e basta)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  VERSIONE: ${{ github.ref_type == 'tag' && github.ref_name || inputs.versione }}
+
+jobs:
+  pacchetti:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: Windows, macchina: windows-latest, scelte: --win --x64 }
+          - { nome: Mac, macchina: macos-latest, scelte: --mac --arm64 --x64 }
+          - { nome: Linux, macchina: ubuntu-latest, scelte: --linux --x64 }
+    name: ${{ matrix.nome }}
+    runs-on: ${{ matrix.macchina }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Electron
+        working-directory: desktop
+        run: npm ci --no-fund --no-audit
+      - name: Numero di versione
+        if: env.VERSIONE != ''
+        working-directory: desktop
+        run: npm version "${VERSIONE#v}" --no-git-tag-version --allow-same-version
+      - name: Pacchetti
+        working-directory: desktop
+        run: npx electron-builder --publish never ${{ matrix.scelte }}
+      - name: Installa e prova
+        timeout-minutes: 12
+        run: |
+          P="$PWD/prova"
+          case "$RUNNER_OS" in
+            Windows)
+              F=$(ls desktop/dist/Battiscopa-*-Windows.exe)
+              MSYS_NO_PATHCONV=1 "$F" /S
+              "$LOCALAPPDATA/Programs/battiscopa/Battiscopa.exe" --prova="$(cygpath -w "$P")" || true ;;
+            macOS)
+              codesign --verify --deep --strict --verbose=2 desktop/dist/mac-arm64/Battiscopa.app
+              codesign --verify --deep --strict --verbose=2 desktop/dist/mac/Battiscopa.app
+              mkdir -p /tmp/disco
+              hdiutil attach -nobrowse -mountpoint /tmp/disco desktop/dist/Battiscopa-*-Mac-arm64.dmg
+              cp -R /tmp/disco/Battiscopa.app /tmp/Battiscopa.app
+              hdiutil detach /tmp/disco
+              /tmp/Battiscopa.app/Contents/MacOS/Battiscopa --prova="$P" || true ;;
+            Linux)
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq xvfb "$PWD"/desktop/dist/Battiscopa-*-Linux.deb
+              xvfb-run -a battiscopa --prova="$P" || true ;;
+          esac
+          cat prova/prova.json
+          grep -q '"bene": true' prova/prova.json
+          grep -q '"modo": "menu"' prova/prova.json || echo "::warning::$RUNNER_OS: il gioco si apre, ma questa macchina non ha una scheda grafica con cui disegnarlo"
+      - name: Foto della prova
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: prova-${{ matrix.nome }}
+          path: prova/
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacchetti-${{ matrix.nome }}
+          path: |
+            desktop/dist/Battiscopa-*.exe
+            desktop/dist/Battiscopa-*.zip
+            desktop/dist/Battiscopa-*.dmg
+            desktop/dist/Battiscopa-*.AppImage
+            desktop/dist/Battiscopa-*.deb
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+  pubblica:
+    name: Pagina delle versioni
+    needs: pacchetti
+    if: github.ref_type == 'tag' || inputs.versione != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: desktop
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: pacchetti-*
+          path: pacchetti
+          merge-multiple: true
+      - run: |
+          V="${VERSIONE#v}"; ls -lh pacchetti
+          if gh release view "v$V" > /dev/null 2>&1; then gh release upload "v$V" pacchetti/* --clobber
+          else gh release create "v$V" pacchetti/* --target "$GITHUB_SHA" --title "Battiscopa $V" --notes-file desktop/versione.md; fi
