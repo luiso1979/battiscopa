@@ -51,5 +51,5 @@ export class World {
     return out;
   }
   // presa del terreno: 1 = gomma su parquet
-  grip(x, y, k, z) { let m = SUOLI[k].mu; for (const p of this.puddles) { if (Math.abs(z - (p.z ?? 0)) > .03) continue; const d = Math.hypot(x - p.x, y - p.y); if (d < p.r) m *= p.g; } return m; }
+  grip(x, y, k, z) { let m = SUOLI[k].mu; for (const p of this.puddles) { if (Math.abs(z - (p.z ?? 0)) > .03) continue; const d = Math.hypot(x - p.x, y - p.y); if (d < p.r) { m *= p.g; if (p.life !== undefined) this.latte = 1; } } return m; } // latte: le gomme restano bagnate anche dopo (physics.js)
 }
