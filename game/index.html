@@ -19,7 +19,7 @@
 <section class="foglio" id="s-load"><h1 class="nastro">Battiscopa</h1><h2></h2><p>Accendo la luce…</p><div id="tacca"><i id="barra"></i></div></section>
 
 <section class="foglio" id="s-menu" hidden><h1 class="nastro">Battiscopa</h1><p class="sotto">Gran Premio di casa. Sei macchinine radiocomandate, da soli o in due, e una casa intera da attraversare.</p>
-  <nav><button class="nastro" data-first data-do="campionato">Campionato</button><button class="nastro" data-do="gara">Gara</button><button class="nastro" data-do="due">Due giocatori</button><button class="nastro" data-do="prova">Prova a tempo</button><button class="testo" data-do="guida">Come si guida</button><button class="testo" data-do="opzioni">Opzioni</button><button class="testo" data-do="pieno">Schermo intero</button></nav></section>
+  <nav><button class="nastro" data-first data-do="campionato">Campionato</button><button class="nastro" data-do="gara">Gara</button><button class="nastro" data-do="due">Due giocatori</button><button class="nastro" data-do="prova">Prova a tempo</button><button class="testo" data-do="guida">Come si guida</button><button class="testo" data-do="opzioni">Opzioni</button><button class="testo" data-do="pieno">Schermo intero</button><button class="testo" data-do="chiudi" hidden>Esci dal gioco</button></nav></section>
 
 <section class="foglio" id="s-mappa" hidden><h2>Dove si corre?</h2><div id="case"></div><nav><button class="testo" data-do="menu">Indietro</button></nav></section>
 
@@ -68,7 +68,7 @@
 
 <section class="foglio" id="s-fine" hidden><h2 id="esito">Primo!</h2><blockquote id="detto" hidden></blockquote><div id="premio" hidden><img alt="" draggable="false"><div><small></small><b></b><span></span></div></div><table><thead><tr><th></th><th></th><th>tempo</th><th>giro migliore</th></tr></thead><tbody id="classifica"></tbody></table><p class="nota" id="nota"></p><nav><button class="nastro" id="e-avanti" data-do="capitolo" hidden>Avanti</button><button class="nastro" id="e-ancora" data-first data-do="rifai">Ancora</button><button class="testo" data-do="sposta">Cambia posto</button><button class="testo" data-do="banco">Banco da lavoro</button><button class="testo" id="e-esci" data-do="esci">Torna al menu</button></nav></section>
 
-<section class="foglio" id="s-fail" hidden><h2>Non parte</h2><p></p></section>
+<section class="foglio" id="s-fail" hidden><h2>Non parte</h2><p></p><nav><button class="nastro" data-first data-do="ricarica">Riprova</button><button class="testo" data-do="chiudi" hidden>Esci dal gioco</button></nav></section>
 <script>addEventListener("error", e => { if (!window.app) { document.querySelector("#s-load p").textContent = "Un pezzo del gioco non è arrivato. Ricarica la pagina."; } }, true);</script>
 <script type="module" src="src/main.js"></script>
 </body>

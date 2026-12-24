@@ -7,7 +7,7 @@ html, body { height: 100%; overflow: hidden; background: #14110d; color: var(--c
 #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
-[hidden] { display: none !important; }
+[hidden] { display: none !important; } .fermo, .fermo * { cursor: none !important; }
 :focus-visible, .sel { outline: 3px solid #fff; outline-offset: 4px; } nav .nastro:is(:focus-visible, .sel) { outline: none; }
 /* nastro di carta strappato, scritto a pennarello */
 .nastro { display: inline-block; width: max-content; max-width: 100%; padding: .16em .85em .2em .75em; color: var(--nero); font-family: Pennarello, "Marker Felt", cursive; font-weight: 400; line-height: 1.15; background: linear-gradient(180deg, #fff3 0, #0000 18% 82%, #0002), repeating-linear-gradient(91deg, #0000 0 5px, #00000009 5px 6px, #0000 6px 11px), var(--giallo); clip-path: polygon(0 6%, 1.2% 0, 100% 0, 99.2% 14%, 100% 27%, 98.9% 41%, 99.8% 58%, 99% 73%, 100% 88%, 99.1% 100%, .9% 100%, 0 90%, .8% 76%, .1% 60%, 1% 44%, .2% 27%); }
