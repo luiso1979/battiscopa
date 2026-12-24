@@ -1,0 +1,14 @@
+| Il tuo computer | Il file da scaricare |
+|---|---|
+| Windows | quello che finisce in `Windows.exe`: si installa e parte. Lo `.zip` è per chi non vuole installare niente |
+| Mac con chip Apple (M1 e successivi) | `Mac-arm64.dmg` |
+| Mac con processore Intel | `Mac-x64.dmg` |
+| Linux | `Linux.AppImage`, oppure `Linux.deb` su Ubuntu e Debian |
+
+**La prima volta il computer ti ferma**, perché il programma non è firmato con un certificato a pagamento. Succede una volta sola:
+
+- **Windows**, «PC protetto da Windows»: premi *Ulteriori informazioni*, poi *Esegui comunque*.
+- **Mac**: trascina Battiscopa in Applicazioni e aprilo. Chiudi l'avviso, vai in *Impostazioni di Sistema*, *Privacy e sicurezza*, scendi fino a *Sicurezza* e premi *Apri comunque*.
+- **Linux**: rendi eseguibile l'AppImage (`chmod +x`) e aprila.
+
+Serve una scheda grafica con i driver aggiornati. Il gioco parte a schermo intero: F11 (su Mac Ctrl+Cmd+F) lo mette in finestra, «Esci dal gioco» è in fondo al menu. Per aggiornarlo installa la versione nuova sopra la vecchia: i progressi restano.

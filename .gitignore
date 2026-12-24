@@ -22,3 +22,7 @@ __MACOSX/
 # Python
 __pycache__/
 *.pyc
+
+# Programma desktop: Electron e pacchetti costruiti
+/desktop/node_modules/
+/desktop/dist/

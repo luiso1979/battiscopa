@@ -1,0 +1,41 @@
+{
+  "name": "battiscopa",
+  "productName": "Battiscopa",
+  "version": "0.1.0",
+  "description": "Battiscopa, Gran Premio di casa: macchinine radiocomandate dentro case vere",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "author": "luiso1979 <luiso1979@users.noreply.github.com>",
+  "homepage": "https://github.com/luiso1979/battiscopa",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pacchetti": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.luiso1979.battiscopa",
+    "productName": "Battiscopa",
+    "copyright": "Copyright 2026 luiso1979",
+    "directories": { "output": "dist", "buildResources": "." },
+    "files": ["main.js", "preload.js", "icona.png"],
+    "extraResources": [
+      { "from": "../game", "to": "game", "filter": ["**/*", "!**/*.bin", "!test"] },
+      { "from": "../LICENSE.md", "to": "LICENSE.md" },
+      { "from": "../CREDITS.md", "to": "CREDITS.md" }
+    ],
+    "electronLanguages": ["it", "en-US"],
+    "npmRebuild": false,
+    "publish": null,
+    "toolsets": { "appimage": "1.0.3" },
+    "win": { "target": ["nsis", "zip"], "icon": "icona.png", "artifactName": "Battiscopa-${version}-Windows.${ext}" },
+    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "deleteAppDataOnUninstall": false, "installerLanguages": ["it_IT"], "language": "1040", "shortcutName": "Battiscopa" },
+    "mac": { "target": ["dmg"], "icon": "icona_mac.png", "category": "public.app-category.racing-games", "identity": "-", "hardenedRuntime": false, "signIgnore": "/Contents/Resources/game/", "artifactName": "Battiscopa-${version}-Mac-${arch}.${ext}" },
+    "dmg": { "title": "Battiscopa" },
+    "deb": { "packageCategory": "games" },
+    "linux": { "target": ["AppImage", "deb"], "icon": "icona.png", "category": "Game", "synopsis": "Macchinine radiocomandate dentro case vere", "artifactName": "Battiscopa-${version}-Linux.${ext}" }
+  }
+}
