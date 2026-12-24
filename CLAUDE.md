@@ -34,6 +34,7 @@ Gioco di corse nel browser: macchinine radiocomandate dentro case vere, una mapp
 | Fotografare un punto qualsiasi di una casa | `python3 tools_dev/play.py /tmp/x_ 960 540 casa:loft giro:x,y,z,verso x,y,z,campo:nome:3` |
 | Suonare una gara in un file e misurarla (15 s) | `python3 tools_dev/audio.py <casa> <secondi> [rumori] [musica]` → `work/gara_<casa>.wav` |
 | Simulare i controller | `python3 tools_dev/play.py /tmp/x_ 1280 720 file:tools_dev/pad_test.js` |
+| Controllare che ogni schermata si usi col solo controller (un minuto) | `python3 tools_dev/play.py /tmp/x_ 1280 720 file:tools_dev/menu_test.js`: deve finire con «tutto a posto» |
 | Aprire il programma desktop | `cd desktop && npm install && npm start` (in finestra: `npm start -- --finestra`) |
 | Controllarlo senza scheda grafica (un minuto, foto e `prova.json` nella cartella) | `cd desktop && npx electron . --prova=/tmp/prova`, su Linux senza schermo con `xvfb-run -a` davanti |
 | Costruire i pacchetti del proprio sistema in `desktop/dist/` | `cd desktop && npm run pacchetti` |
@@ -63,6 +64,7 @@ Dove si regola:
 - velocità, avversari e aiuto per livello: `PACE` in `game.js`
 - motore e gomme degli avversari: `rivali` di ogni capitolo in `campionato.js`, uno per gara; nelle gare libere il motore è quello di chi gioca. Gli altri loro pezzi: `RIVALI` in `assetti.js`
 - strada segnata per terra, curve, cartelli: `strada.js` per dove e quanto, `nastro()` in `wgsl_common.js` per come si vede
+- scorciatoie dei menu: in `index.html` `data-t` dà un tasto a un bottone, o alla legenda di un gruppo da scorrere (`b`, `x`, `y`, `start`, `l1`, `r1`), e `data-lr` dà a un gruppo i dorsali (`1`) o i grilletti (`2`). Lo stile le disegna, `tasto()` in `main.js` le esegue: non c'è altro da scrivere. ○ è sempre «indietro», □ il banco da lavoro dove c'è
 - vibrazione: i colpi sono gli `shock()` in `main.js`, la forza sta in `shake()` di `input.js`
 - motore, gomme, sospensioni: `TUNE` in `physics.js`
 - presa, freno, rumore (`rot`, `str`, `tic`), polvere e segni di ogni pavimento: `SUOLI` in `suoli.js`
@@ -124,6 +126,7 @@ Aggiungere una casa: modulo in `pipeline/case/`, modulo in `game/src/mappe/`, ri
 - Una macchinina vinta o una livrea vinta va chiesta a `D.auto([...])` prima di mostrarla; finché non è arrivata si vede il Buggy. I posti per le loro foto sono tre.
 - La tavolozza dei materiali è un uniform da 256 posti: 0-63 oggetti comuni e casa, 64-127 le macchinine (`TAV`), 128-159 il boss, 160-191 chi gioca. Le stoffe hanno sette strati di foto: quattro del boss, tre di chi gioca (`GENTE`).
 - Chi tiene il telecomando sta in `G.gente`: una persona per giocatore, più il boss. I piedi sono solidi, il resto no. Nei menu è vuoto. `Posti` (`posti.js`) tiene chi gioca ad almeno mezzo metro dalla pista e lontano dai piedi degli altri.
+- Chi rifà dei bottoni già a schermo passa da `ui.tieni()`: altrimenti chi gioca col controller perde il bottone che aveva scelto. Un'etichetta di tasto è un `::after`, quindi cambiare il testo del bottone non la cancella.
 - `navigator.getGamepads()` può lanciare un'eccezione dentro un riquadro: sempre in `try/catch`.
 - Nell'appartamento rampa, tavolino e tappeti sono descritti due volte: `mappe/casa.js` per la fisica, `furn.py` per il disegno. Se cambi la pianta aggiorna anche `arch_boxes.py` (urti), `sonde` e `mura`. Nelle altre case ci pensa la pipeline, tranne `mura`.
 - Un muro senza spessore lascia passare una riga di sole lungo gli spigoli: chiudi ogni casa con `involucro()`.
@@ -186,7 +189,7 @@ Ogni passo prende il nome della casa: `bash pipeline/run.sh <casa> <passi>`. Vuo
 2. `race.mjs` ai tre livelli, nelle case toccate, e `giri.mjs` se hai toccato percorsi o fisica: arrivano tutte e sei. Pochi rientri in pista sono normali; nella villetta di più, perché sugli scalini ci si ribalta apposta.
 3. Se hai toccato la guida, confronta `human.mjs` prima e dopo. Se hai toccato `assetti.js` o `boss.js`, rilancia `universali.mjs`, `sfide.mjs` (e copia i tempi) e `storia.mjs`. Se hai toccato i poteri, anche `race.mjs`: fra `colpito` e `lap` il rapporto giusto sta fra uno e due.
 4. Se hai toccato l'immagine, guarda le foto di `play.py` in almeno due stanze; se è codice comune, in almeno due case.
-5. Se hai toccato il disegno, controlla i tempi con T su una scheda vera. Riferimento: Mac con Chrome, 60 fotogrammi al secondo, 10-13 ms a 2139×1122.
+5. Se hai toccato le schermate, `menu_test.js` a 1280×720, 1920×1080 e 844×390. Se hai toccato il disegno, controlla i tempi con T su una scheda vera. Riferimento: Mac con Chrome, 60 fotogrammi al secondo, 10-13 ms a 2139×1122.
 6. Di' cosa non hai provato. Al 24 dicembre 2026 mancano Safari, Firefox, telefoni, un pad Xbox fisico, e un campionato giocato per intero da una persona: velocità, segnale, boss e sfide sono tarati con un guidatore simulato. La vibrazione forte non l'ha ancora sentita nessuno su un controller vero. L'aggiornamento automatico funziona nelle prove di GitHub su Windows e Linux (dalla 0.2.0 alla 0.3.0). Suoni e musica sono stati scelti e pareggiati con misure e spettrogrammi, mai ascoltati.
 
 ## Versioni online

@@ -84,6 +84,10 @@ Poi http://localhost:8000 con Chrome o Edge aggiornati, Safari 26, Firefox recen
 | Rimetti in pista | R | Share | View |
 | Pausa | Esc | Options | Menu |
 
+**Nei menu** la croce si sposta da un bottone all'altro, ✕ (A su Xbox) sceglie, ○ (B) torna indietro, Options (Menu) va avanti. Le altre scorciatoie sono disegnate accanto a ciò che fanno: □ (X) apre il banco da lavoro, i dorsali cambiano macchinina, i grilletti avversari o livrea.
+
+**Dove scegli il posto** la levetta sinistra muove l'omino e la croce i bottoni. △ (Y) passa all'altro piano, e ci si arriva anche camminando oltre il bordo della pianta; L1 e R1 cambiano frequenza. Con la tastiera: frecce, E e F. In streaming un controller PlayStation si presenta quasi sempre come Xbox: i simboli giusti si scelgono in Opzioni.
+
 **In due**, a schermo diviso (sopra e sotto o affiancati): con due controller uno a testa, con uno solo l'altro usa la tastiera, senza controller si divide la tastiera.
 
 | In due sulla tastiera | Chi sta a sinistra | Chi sta a destra |
@@ -92,7 +96,7 @@ Poi http://localhost:8000 con Chrome o Edge aggiornati, Safari 26, Firefox recen
 | Derapata, usa l'oggetto | Spazio, Maiusc | Maiusc destro, Invio |
 | Visuale, guarda dietro, rimetti | C, V, R | `.` `,` Canc |
 
-Grilletti e levetta sono analogici, il controller vibra (dove il browser lo permette; forte, leggera o niente si sceglie in Opzioni), i menu si usano dal controller, e se si scollega la gara va in pausa.
+Grilletti e levetta sono analogici, il controller vibra (dove il browser lo permette; forte, leggera o niente si sceglie in Opzioni), e se si scollega la gara va in pausa.
 
 Dalla pausa si può fare una foto: la gara si ferma e si gira attorno alla macchinina a piena risoluzione. Altri tasti: M spegne l'audio, G fa guidare il computer al posto tuo, T accende il pannello per sviluppatori.
 
@@ -133,4 +137,4 @@ Cosa rilanciare dopo ogni tipo di modifica è scritto in `CLAUDE.md`.
 
 ## Prove (`tools_dev/`)
 
-`race.mjs <casa>` corre gare intere senza grafica; `human.mjs <casa> [pezzi]` guida con riflessi umani e conta gli urti; `cam.mjs <casa>` cerca i punti in cui la telecamera resta schiacciata; `play.py` gioca il gioco vero in un Chrome senza finestra e fa le foto (serve `playwright`); `pad_test.js` simula i controller; `audio.py` registra il suono. Per il bilanciamento: `universali.mjs` prova ogni macchina con ogni pezzo in ogni casa e dice se una combinazione va bene dappertutto, `bilancio.mjs` lo fa casa per casa, `vero.mjs` li controlla con la fisica vera, `storia.mjs` corre tutto il campionato con un guidatore simulato, `duelli.mjs` fa correre i boss, `sfide.mjs` calcola i tempi da battere.
+`race.mjs <casa>` corre gare intere senza grafica; `human.mjs <casa> [pezzi]` guida con riflessi umani e conta gli urti; `cam.mjs <casa>` cerca i punti in cui la telecamera resta schiacciata; `play.py` gioca il gioco vero in un Chrome senza finestra e fa le foto (serve `playwright`); `pad_test.js` simula i controller, `menu_test.js` controlla che ogni schermata si usi col solo controller; `audio.py` registra il suono. Per il bilanciamento: `universali.mjs` prova ogni macchina con ogni pezzo in ogni casa e dice se una combinazione va bene dappertutto, `bilancio.mjs` lo fa casa per casa, `vero.mjs` li controlla con la fisica vera, `storia.mjs` corre tutto il campionato con un guidatore simulato, `duelli.mjs` fa correre i boss, `sfide.mjs` calcola i tempi da battere.
