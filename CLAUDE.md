@@ -5,7 +5,7 @@ Gioco di corse nel browser: macchinine radiocomandate dentro case vere, una mapp
 ## Regole
 
 - In `game/` niente librerie, framework, TypeScript, bundler o minificazione: moduli ES serviti così come sono.
-- `npm` e dipendenze stanno solo in `desktop/`. Il gioco capisce di essere nel programma da `window.programma` (`esci()`, `pieno()`): nel sito non c'è, e tutto deve funzionare anche senza.
+- `npm` e dipendenze stanno solo in `desktop/`. Il gioco capisce di essere nel programma da `window.programma` (`versione`, `esci()`, `pieno()`, `aggiorna()`, `copia(testo)`, `novita(f)`): nel sito non c'è, e tutto deve funzionare anche senza.
 - Il gioco non chiama altri siti. Solo file propri con percorsi relativi: online sta sotto `/battiscopa/`, quindi un percorso che inizia con `/` si rompe. Immagini solo JPEG, PNG o WebP, suoni solo MP3.
 - Interfaccia, commenti e messaggi in italiano. Nei commenti del codice niente accenti, nei testi a schermo sì.
 - Il codice è denso, con righe fino a 1.400 caratteri. Fai modifiche mirate, non riformattare i file.
@@ -18,11 +18,11 @@ Gioco di corse nel browser: macchinine radiocomandate dentro case vere, una mapp
 | Avviare il gioco | `cd game && python3 -m http.server 8000`, poi http://localhost:8000 |
 | Controllare la sintassi | `sh tools_dev/check.sh` |
 | Correre una gara senza grafica (2-5 s) | `node tools_dev/race.mjs <casa> <livello 0-2> <giri> <seme>` |
-| Misurare quanto è guidabile (circa 25 s) | `node tools_dev/human.mjs <casa>` |
+| Misurare quanto è guidabile (circa 25 s) | `node tools_dev/human.mjs <casa> [pezzi, es. motore:spinto,telaio:zavorra] [breve o nuovo]` (`breve`: i tre livelli; `nuovo`: idem, ma chi gioca per la prima volta) |
 | Cercare i punti in cui la telecamera resta schiacciata | `node tools_dev/cam.mjs <casa> [scorciatoia]` |
 | Controllare fisica e derapata | `node tools_dev/phys.mjs`, `node tools_dev/drift.mjs` |
 | Controllare che la pista non tocchi i mobili | `node tools_dev/line.mjs <casa>` |
-| Correre tutti i giri di una casa, anche i secondi e i contromano | `node tools_dev/giri.mjs [case] [livelli]` |
+| Correre tutti i giri di una casa, anche i secondi e i contromano | `node tools_dev/giri.mjs [case] [livelli] [motore di tutti]` |
 | Provare ogni assetto in ogni posto (modello veloce, 5-10 s a casa) | `node tools_dev/bilancio.mjs [case]` |
 | Vedere quanto sono battibili i boss | `node tools_dev/duelli.mjs tutti <livello> <gare>`, uno solo con `duello.mjs` |
 | Ricalcolare i tempi delle sfide | `node tools_dev/sfide.mjs [case]`, poi copiarli in `campionato.js` |
@@ -38,7 +38,7 @@ Gioco di corse nel browser: macchinine radiocomandate dentro case vere, una mapp
 
 `play.py`, `shot.py` e `audio.py` vogliono `playwright` e Chrome. Senza scheda grafica un fotogramma a 960×540 costa 5-20 secondi: usa pochi fotogrammi. `CHROME=percorso` sceglie il browser, `SCHEDA=1` usa la scheda vera. Su macOS non sono mai stati provati.
 
-Nel gioco: T mostra i tempi della scheda passata per passata, G fa guidare il computer, M spegne l'audio.
+Nel gioco: T (o Opzioni, «Sviluppatore») apre il pannello con fotogrammi, tempi, scatti ed errori, «Copia la diagnosi» lo mette in un testo. G fa guidare il computer, M spegne l'audio.
 
 ## Un fotogramma
 
@@ -57,6 +57,9 @@ Dove si regola:
 - vestiti di chi gioca, primo e secondo giocatore: `TINTE` in `stage.js`
 - ordine delle case, premi, sfide e tempi da battere: `campionato.js`
 - velocità, avversari e aiuto per livello: `PACE` in `game.js`
+- motore degli avversari: `rivali` di ogni capitolo in `campionato.js`; nelle gare libere è quello di chi gioca. Gli altri loro pezzi: `RIVALI` in `assetti.js`
+- strada segnata per terra, curve, cartelli: `strada.js` per dove e quanto, `nastro()` in `wgsl_common.js` per come si vede
+- vibrazione: i colpi sono gli `shock()` in `main.js`, la forza sta in `shake()` di `input.js`
 - motore, gomme, sospensioni: `TUNE` in `physics.js`
 - presa, freno, rumore (`rot`, `str`, `tic`), polvere e segni di ogni pavimento: `SUOLI` in `suoli.js`
 - volume di motori, urti, fondo, eco e musica: `FORZA` in `sound.js`; che suono fa ogni oggetto: `TOCCO`, lì accanto
@@ -109,7 +112,9 @@ Aggiungere una casa: modulo in `pipeline/case/`, modulo in `game/src/mappe/`, ri
 - Oltre questi limiti gli elementi spariscono senza errore: 520 copie di oggetti, 48 ombre di contatto, 8 fari, 260 sbuffi.
 - Il gioco legge i `.bin.json`, non i `.bin`.
 - I millisecondi della scheda non dicono quanto margine resta, perché a basso carico la scheda rallenta da sola. `adapt()` si basa sui fotogrammi in ritardo.
-- I record (`best[giro][livello]`, dove giro è `casa` o `casa:b`) contano solo se guida una persona. Se cambi il formato salvato, cambia `KEY` in `main.js`.
+- I record (`best[giro][livello]`, dove giro è `casa` o `casa:b`) contano solo se guida una persona. Se cambi il formato salvato, cambia `KEY` in `main.js`. Se cambi le velocità tanto che i vecchi record non si possono più battere, aumenta `REGOLE`: si azzerano i record e la macchinina torna con i pezzi di serie; quelli vinti restano sul banco.
+- Se sposti un premio, `riscuoti()` in `campionato.js` lo dà a chi ha già finito quella tappa.
+- Un comando può arrivare dal controller dentro `tick()` e cambiare gara e scena a metà fotogramma: dopo `menu()` si rileggono `this.G` e `this.S`. Un errore nel disegno finisce nella diagnosi e non ferma più il gioco.
 - `W.M` è la casa, `G.M` è la casa con il percorso scelto: in gara vale `G.M`.
 - Il segnale non deve mai toccare i comandi: cambia solo la punta di velocità, dentro `physics.js`. La curva di spinta è la stessa per tutte le macchine.
 - Una macchinina vinta o una livrea vinta va chiesta a `D.auto([...])` prima di mostrarla; finché non è arrivata si vede il Buggy. I posti per le loro foto sono tre.
@@ -131,10 +136,14 @@ Aggiungere una casa: modulo in `pipeline/case/`, modulo in `game/src/mappe/`, ri
 - `main.js` serve `game/` da `app://battiscopa/` e dice lui i tipi dei file (`TIPI`): un'estensione nuova in `game/` va aggiunta lì, altrimenti su Windows può non caricarsi.
 - Nei pacchetti entra tutto `game/`, tranne i `.bin`.
 - Oltre i 1920×1080 la finestra ingrandisce la pagina in proporzione: le misure dell'interfaccia si decidono a 1920×1080.
-- I pacchetti li costruisce GitHub (`.github/workflows/desktop.yml`) con un'etichetta `v0.2.0` o a mano dal sito. Il numero di versione viene da lì: quello in `package.json` vale solo per le prove. Ciò che si legge accanto ai file è `versione.md`.
+- I pacchetti li costruisce GitHub (`.github/workflows/desktop.yml`) con un'etichetta `v0.3.0` o a mano dal sito. Il numero di versione viene da lì: quello in `package.json` resta `0.0.0`, che vuol dire pacchetto di prova e spegne gli aggiornamenti. Ciò che si legge accanto ai file è `versione.md`.
 - `identity: "-"` nel `package.json` è la firma locale per Mac: senza, macOS dice che il programma è rovinato e non offre «Apri comunque».
 - Dopo una modifica `--prova` deve dire `"bene": true` e la foto deve mostrare il menu con la casa dietro. Usa un profilo a parte: i progressi di chi gioca non si toccano.
-- Il programma non apre connessioni (`host-resolver-rules`): Chromium di suo ne fa.
+- Il programma parla solo con GitHub, per gli aggiornamenti (`host-resolver-rules`): Chromium di suo contatta altri siti.
+- Si aggiorna con `electron-updater`, che legge i `latest*.yml` pubblicati accanto ai pacchetti: se mancano, nessuno si aggiorna più. Mac e copia dello `.zip` avvisano soltanto. Com'è andato l'ultimo controllo è in `aggiornamenti.txt`, nella cartella dei progressi.
+- Dopo la pubblicazione il lavoro «Aggiornamento» installa su Windows e Linux la versione di prima e aspetta che passi da sola a quella nuova. Se diventa rosso, chi gioca è fermo alla vecchia.
+- `Battiscopa.exe --esci` chiude il gioco aperto; `--finestra` lo apre in finestra.
+- Una versione pubblicata non si cambia: chi ce l'ha già non riscaricherebbe niente. Si pubblica il numero dopo.
 - Versioni di Electron bloccate: per aggiornarlo cambia il numero, `npm install`, poi `--prova`. Una versione nuova di Electron è un Chromium nuovo, quindi WebGPU va riprovato.
 
 ## Rifare i dati (`pipeline/`)
@@ -174,7 +183,7 @@ Ogni passo prende il nome della casa: `bash pipeline/run.sh <casa> <passi>`. Vuo
 3. Se hai toccato la guida, confronta `human.mjs` prima e dopo. Se hai toccato `assetti.js` o `boss.js`, rilancia `bilancio.mjs`, `duelli.mjs` e `sfide.mjs`.
 4. Se hai toccato l'immagine, guarda le foto di `play.py` in almeno due stanze; se è codice comune, in almeno due case.
 5. Se hai toccato il disegno, controlla i tempi con T su una scheda vera. Riferimento: Mac con Chrome, 60 fotogrammi al secondo, 10-13 ms a 2139×1122.
-6. Di' cosa non hai provato. Al 24 dicembre 2026 mancano Safari, Firefox, telefoni, un pad Xbox fisico, e un campionato giocato per intero da una persona: segnale, boss e sfide sono tarati con un guidatore simulato. Suoni e musica sono stati scelti e pareggiati con misure e spettrogrammi, mai ascoltati.
+6. Di' cosa non hai provato. Al 24 dicembre 2026 mancano Safari, Firefox, telefoni, un pad Xbox fisico, e un campionato giocato per intero da una persona: velocità, segnale, boss e sfide sono tarati con un guidatore simulato. La vibrazione forte non l'ha ancora sentita nessuno su un controller vero, e l'aggiornamento automatico è stato visto solo su Linux. Suoni e musica sono stati scelti e pareggiati con misure e spettrogrammi, mai ascoltati.
 
 ## Versioni online
 

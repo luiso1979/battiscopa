@@ -16,11 +16,17 @@ Macchinine radiocomandate che corrono dentro case vere. Gira nel browser con Web
 
 ## Il segnale
 
-La macchinina va forte dove arriva il segnale del telecomando. Prima della gara scegli dove metterti nella casa: la pianta si illumina dove il segnale arriva e resta buia dove no. Cala con la distanza e con i muri, e ogni materiale lo ferma a modo suo: cartongesso, legno, mattoni, cemento armato. Le frequenze basse passano meglio i muri ma non danno mai il massimo, quelle alte il contrario. I comandi arrivano sempre subito: cambia solo quanto puoi correre.
+La macchinina va forte dove arriva il segnale del telecomando. Prima della gara scegli dove metterti nella casa: la pianta si illumina dove il segnale arriva e resta buia dove no. Cala con la distanza e con i muri, e ogni materiale lo ferma a modo suo: cartongesso, legno, mattoni, cemento armato. Le frequenze basse passano meglio i muri ma non danno mai il massimo, quelle alte il contrario. I comandi arrivano sempre subito: cambia solo quanto puoi correre. Dove il segnale si perde la macchinina va a meno di metà della sua velocità, quindi il posto conta quanto la guida. Il segnalino si muove libero per la casa, anche attraverso i muri: dove non ci si può mettere diventa rosso e dice perché, e un filo lo lega al posto buono più vicino.
+
+## La strada
+
+Il percorso è segnato sul pavimento con il nastro: righe bianche ai lati, cordoli bianchi e rossi e frecce nelle curve, cartelli che si piegano se li prendi. In alto una freccia annuncia la prossima curva, e diventa rossa se ci stai arrivando troppo forte. In Opzioni si spegne tutto con «Percorso segnato».
 
 ## Banco da lavoro e campionato
 
 Sul banco si cambiano macchina, motore, telaio, gomme, antenna e radio. Ogni pezzo dà qualcosa e toglie qualcosa, e il foglio accanto dice che cosa cambia. La livrea è solo bellezza.
+
+Si comincia piano. Il motore di serie va adagio e perdona quasi tutto; quello schermato corre di più, porta il segnale lontano e perdona meno; quello spinto fa quasi una volta e mezza la velocità di serie, ma scappa di mano e disturba la radio. Il telaio zavorrato lo calma e costa un po' di velocità, quello alleggerito fa il contrario. Nelle gare libere gli avversari montano il tuo stesso motore, nel campionato quello del capitolo.
 
 Il campionato attraversa le sette case. In ognuna: il giro di casa, un secondo percorso con passaggi aperti o chiusi, una sfida a tempo da un posto obbligato, e il padrone di casa. Chi lo batte si prende la sua macchinina e apre la casa dopo. I padroni di casa sono persone, viste dall'altezza di una macchinina: ciabatte, stivali, vestaglia. Anche tu sei in casa, dove hai scelto di metterti, e una mano gigante posa la macchinina in griglia. I progressi restano su quel computer. In gara libera le case sono tutte aperte; in Opzioni, «Garage: tutto aperto» dà subito tutti i pezzi.
 
@@ -28,17 +34,19 @@ Il campionato attraversa le sette case. In ognuna: il giro di casa, un secondo p
 
 Nel browser si gioca su https://luiso1979.github.io/battiscopa/ senza installare niente. Chi preferisce un programma trova i pacchetti pronti nella [pagina delle versioni](https://github.com/luiso1979/battiscopa/releases/latest). Dentro c'è lo stesso gioco del sito, a schermo intero e senza browser attorno. Alla prima apertura il computer protesta, perché il programma non è firmato con un certificato a pagamento: che cosa premere è scritto accanto ai file.
 
+Su Windows e Linux il programma si aggiorna da solo: scarica la versione nuova mentre giochi e la installa quando esci, o subito dal bottone nel menu. Su Mac avvisa e apre la pagina da cui scaricarla, perché lì si aggiornano da soli soltanto i programmi firmati con un certificato di Apple. Lo stesso vale su Windows per chi usa lo `.zip`. Il programma parla solo con GitHub, e solo per questo.
+
 F11 (su Mac Ctrl+Cmd+F) passa dallo schermo intero alla finestra, e la volta dopo il programma se lo ricorda. «Esci dal gioco» è in fondo al menu e si preme anche dal controller. I progressi del programma e quelli del browser sono separati.
 
-Per giocare dal televisore con Moonlight: in Sunshine aggiungi un'applicazione con il comando `C:\Users\<nome>\AppData\Local\Programs\battiscopa\Battiscopa.exe`.
+Per giocare dal televisore con Moonlight: in Sunshine aggiungi un'applicazione con il comando `C:\Users\<nome>\AppData\Local\Programs\battiscopa\Battiscopa.exe`. Lo stesso comando con `--esci` in fondo chiude il gioco: va bene come comando da eseguire quando la sessione finisce.
 
-Una versione nuova la costruisce GitHub (`.github/workflows/desktop.yml`): crea i pacchetti su Windows, Mac e Linux, li installa, controlla che il gioco parta e li pubblica. Basta un'etichetta:
+Una versione nuova la costruisce GitHub (`.github/workflows/desktop.yml`): crea i pacchetti su Windows, Mac e Linux, li installa, controlla che il gioco parta, li pubblica e prova che chi ha la versione di prima si aggiorni davvero. Basta un'etichetta:
 
 ```
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.3.0 && git push origin v0.3.0
 ```
 
-Oppure dal sito: Actions, «Programma desktop», «Run workflow» e il numero di versione. Senza numero costruisce e prova, ma non pubblica.
+Oppure dal sito: Actions, «Programma desktop», «Run workflow» e il numero di versione. Senza numero costruisce e prova, ma non pubblica: quei pacchetti si chiamano 0.0.0 e non si aggiornano da soli.
 
 La cornice è Electron e sta in `desktop/`, l'unica cartella con delle dipendenze. Per aprirla senza fare i pacchetti, con Node 22.12 o più recente: `cd desktop && npm install && npm start`.
 
@@ -70,9 +78,11 @@ Poi http://localhost:8000 con Chrome o Edge aggiornati, Safari 26, Firefox recen
 | Derapata, usa l'oggetto | Spazio, Maiusc | Maiusc destro, Invio |
 | Visuale, guarda dietro, rimetti | C, V, R | `.` `,` Canc |
 
-Grilletti e levetta sono analogici, il controller vibra (dove il browser lo permette), i menu si usano dal controller, e se si scollega la gara va in pausa.
+Grilletti e levetta sono analogici, il controller vibra (dove il browser lo permette; forte, leggera o niente si sceglie in Opzioni), i menu si usano dal controller, e se si scollega la gara va in pausa.
 
-Dalla pausa si può fare una foto: la gara si ferma e si gira attorno alla macchinina a piena risoluzione. Altri tasti: M spegne l'audio, G fa guidare il computer al posto tuo, T mostra i tempi della scheda grafica passata per passata.
+Dalla pausa si può fare una foto: la gara si ferma e si gira attorno alla macchinina a piena risoluzione. Altri tasti: M spegne l'audio, G fa guidare il computer al posto tuo, T accende il pannello per sviluppatori.
+
+Quel pannello si accende anche da Opzioni, «Sviluppatore»: fotogrammi al secondo, tempi del processore e della scheda grafica, risoluzione, scatti con l'ora e il punto della pista, errori. «Copia la diagnosi» mette tutto in un testo da incollare in un messaggio.
 
 ## Dentro `game/src`
 
@@ -81,11 +91,12 @@ Dalla pausa si può fare una foto: la gara si ferma e si gira attorno alla macch
 - `dynamic.js`, `carpose.js`, `stage.js`: macchinine e oggetti che si muovono.
 - `physics.js`, `world.js`, `suoli.js`: fisica a 240 passi al secondo, quattro sospensioni e quattro gomme vere, urti contro un campo di distanze della casa, presa e rumore di ogni pavimento.
 - `game.js`, `track.js`, `assist.js`: gara, avversari, oggetti, percorso, aiuto allo sterzo.
+- `strada.js`, `cartello.js`: il percorso segnato sul pavimento, l'elenco delle curve e i cartelli.
 - `mappe.js`, `mappe/*.js`: le case. Percorso, scorciatoie, oggetti sparsi, riprese e tutto ciò che cambia da una all'altra.
 - `assetti.js`: tutti i numeri di segnale, frequenze, pezzi e macchine. `segnale.js` li applica ai muri della casa, `posti.js` dice dove si può stare in piedi.
 - `posto.js`, `banco.js`: le schermate «Dove ti metti?» e banco da lavoro.
 - `giri.js`, `campionato.js`, `boss.js`: gli altri percorsi di ogni casa, tappe e premi, i sette padroni di casa.
-- `prof.js`: tempi della scheda grafica.
+- `prof.js`: il pannello per sviluppatori e la diagnosi.
 - `input.js`, `sound.js`, `ui.js`, `camera.js`, `main.js`: comandi, suoni e musica, schermate, operatore, ciclo principale.
 
 ## Rifare le case (`pipeline/`)
@@ -108,4 +119,4 @@ Cosa rilanciare dopo ogni tipo di modifica è scritto in `CLAUDE.md`.
 
 ## Prove (`tools_dev/`)
 
-`race.mjs <casa>` corre gare intere senza grafica; `human.mjs <casa>` guida con riflessi umani e conta gli urti; `cam.mjs <casa>` cerca i punti in cui la telecamera resta schiacciata; `play.py` gioca il gioco vero in un Chrome senza finestra e fa le foto (serve `playwright`); `pad_test.js` simula i controller; `audio.py` registra il suono. Per il bilanciamento: `bilancio.mjs` prova tutti gli assetti in tutti i posti, `vero.mjs` li controlla con la fisica vera, `duelli.mjs` fa correre i boss, `sfide.mjs` calcola i tempi da battere.
+`race.mjs <casa>` corre gare intere senza grafica; `human.mjs <casa> [pezzi]` guida con riflessi umani e conta gli urti; `cam.mjs <casa>` cerca i punti in cui la telecamera resta schiacciata; `play.py` gioca il gioco vero in un Chrome senza finestra e fa le foto (serve `playwright`); `pad_test.js` simula i controller; `audio.py` registra il suono. Per il bilanciamento: `bilancio.mjs` prova tutti gli assetti in tutti i posti, `vero.mjs` li controlla con la fisica vera, `duelli.mjs` fa correre i boss, `sfide.mjs` calcola i tempi da battere.
