@@ -6,7 +6,7 @@ export function rovescia(M, m = {}) {
   // il primo punto e poco prima della riga di partenza, nel nuovo verso
   const s0 = i => T.nearest(out[i][0], out[i][1], out[i][2] ?? 0), dopo = out.map((_, i) => [((s0(i) - M.via) % L + L) % L, i]).filter(q => q[0] > 1.2).sort((a, b) => a[0] - b[0])[0][1], linea = [...out.slice(dopo), ...out.slice(0, dopo)], N = new Track({ linea }), base = s => { const [x, y] = T.at(s); return N.nearest(x, y, T.zat(s)); };
   const zone = M.zone.map(([n, s], i) => [n, base((M.zone[i + 1]?.[1] ?? L) - .05)]).sort((a, b) => a[1] - b[1]); if (zone[0][1] > .05) zone.unshift([zone.at(-1)[0], 0]);
-  return { linea, via: N.nearest(vx, vy, T.zat(M.via)), zone, pile: M.pile.filter(q => q[2] == null && !(m.via_pile ?? []).includes(q[0])).map(([s, d]) => [base(s), d.map(v => -v)]), rami: [], limiti: [], stretti: (M.stretti ?? []).map(([a, b, w]) => [base(b), base(a), w]).filter(q => q[0] < q[1]), rientri: [], verso: -1, ...m };
+  return { linea, via: N.nearest(vx, vy, T.zat(M.via)), zone, pile: M.pile.filter(q => q[2] == null && !(m.via_pile ?? []).includes(q[0])).map(([s, d]) => [base(s), d.map(v => -v)]), rami: [], limiti: [], stretti: (M.stretti ?? []).map(([a, b, w]) => [base(b), base(a), w]).filter(q => q[0] < q[1]), rientri: (M.rientri ?? []).map(([a, b]) => [base(b) - .1, base(a), base(b) - .6]).filter(q => q[0] < q[1]), verso: -1, ...m };
 }
 // solo i nomi, senza costruire i percorsi
 export const nomi = M => [{ id: '', nome: M.giro0?.[0] ?? 'Giro di casa', detto: M.giro0?.[1] ?? '' }, ...(M.giri ?? []).map(({ id, nome, detto }) => ({ id, nome, detto }))];
