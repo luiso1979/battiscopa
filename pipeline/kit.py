@@ -40,8 +40,12 @@ def texdir(name):
     if name.startswith('acg:'):
         n=name[4:]; b=f'{SRC}/acg/{n}/{n}_1K-JPG_'; return dict(diff=b+'Color.jpg',nor=b+'NormalGL.jpg',rough=b+'Roughness.jpg')
     b=f'{SRC}/tex/{name}/'; return dict(diff=b+'diff.jpg',nor=b+'nor.jpg',rough=b+'rough.jpg')
-for _n,_d in MATS.items():
-    if 'to' in _d: _f=texdir(_d['tex']); _d['tint']=tuple(float(a/b) for a,b in zip(_d['to'],_mean(_f['diff'])))
+def _tinte():
+    """to = colore medio voluto: la tinta e il rapporto con la media della foto"""
+    for d in MATS.values():
+        if 'to' in d: d['tint']=tuple(float(a/b) for a,b in zip(d['to'],_mean(texdir(d['tex'])['diff'])))
+_tinte()
+def nuovi(**k): MATS.update(k); _tinte()
 def material(name):
     """nodi Cycles per le prove; il gioco legge la stessa tabella"""
     if name in _cache: return _cache[name]
@@ -170,7 +174,7 @@ def load(i):
     if i in _models: return _models[i]
     before=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{SRC}/models/{i}/{i}.gltf',loglevel=50); new=[o for o in bpy.data.objects if o not in before]; out={}
     for o in new:
-        if o.type!='MESH': continue
+        if o.type!='MESH' or o.name.startswith('Icosphere'): continue
         M=o.matrix_world.copy(); me=o.data; me.transform(M); out[o.name.split('.')[0]]=me
         for s in me.materials:
             if s and not s.name.startswith('ph:'): s.name=f'ph:{i}:{s.name.split(".")[0]}'

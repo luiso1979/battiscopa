@@ -1,12 +1,12 @@
-"""casa -> build/scene.npz (tabelle per il calcolo della luce e per il gioco)"""
-from radice import RADICE
+"""casa -> scene.npz (tabelle per il calcolo della luce e per il gioco). python export.py <casa>"""
+from caso import scelto
 import bpy, numpy as np, json, sys, time, xatlas
 from kit import MATS, texdir
 from geo import grab, tess
 from PIL import Image
-B=RADICE+'build/'; t0=time.time()
+C=scelto(); C.m; B=C.B; t0=time.time()
 bpy.ops.wm.open_mainfile(filepath=B+'house.blend'); dg=bpy.context.evaluated_depsgraph_get()
-def lim(m,k=1): z=m[:,2]; out=np.where(z<.5,.085,np.where(z<1.2,.15,.30)); out=np.where((m[:,1]<-.4),.6,out); return out*k
+lim=lambda m,k=1:C.dettaglio(m)*k
 VL=[]; LM=[]; GL=[]; mats={}
 def mid(n):
     if n not in mats: mats[n]=len(mats)
@@ -14,22 +14,22 @@ def mid(n):
 for o in bpy.data.objects:
     if o.type!='MESH' or o.hide_render: continue
     for m,P,N,U,F in grab(o,dg):
-        info=dict(name=o.name.split('.')[0],mat=mid(m),col=int(o.get('col',1)),rug=int(o.get('rug',0)),tape=int(o.get('tape',0)),lamp=int(o.get('lamp',0)),lampobj=int(o.get('lampobj',0)),lm=float(o.get('lm',0)),oid=len(VL)+len(LM)+len(GL))
+        info=dict(name=o.name.split('.')[0],mat=mid(m),col=int(o.get('col',1)),rug=int(o.get('rug',0)),tape=int(o.get('tape',0)),lamp=int(o.get('lamp',0)),lampobj=int(o.get('lampobj',0)),lm=float(o.get('lm',0))*C.LMK,oid=len(VL)+len(LM)+len(GL))
         if m=='glass' or m.endswith('_glass') or m.endswith('_Glass'): GL.append((info,P,N,U,F)); continue
         if info['lm']>0: LM.append((info,P,N,U,F))
         else: tl=float(o.get('tl',1)); VL.append((info,)+tess(P,N,U,F,lambda m:lim(m,tl)))
 print('oggetti',len(VL),len(LM),len(GL),'vertici VL',sum(len(a[1]) for a in VL),'tri VL',sum(len(a[4]) for a in VL),'tri LM',sum(len(a[4]) for a in LM),f'{time.time()-t0:.1f}s',flush=True)
 # ---- coordinate della luce: i pezzi dello stesso oggetto restano insieme
-RES=2048; at=xatlas.Atlas(); co=xatlas.ChartOptions(); co.max_iterations=2; co.normal_deviation_weight=1.2; co.normal_seam_weight=.6; co.max_cost=3.0; po=xatlas.PackOptions(); po.resolution=RES; po.texels_per_unit=1.0; po.padding=3; po.bilinear=True; po.create_image=True; po.bruteForce=False; po.rotate_charts=True
+RES=C.RES; at=xatlas.Atlas(); co=xatlas.ChartOptions(); co.max_iterations=2; co.normal_deviation_weight=1.2; co.normal_seam_weight=.6; co.max_cost=3.0; po=xatlas.PackOptions(); po.resolution=RES; po.texels_per_unit=1.0; po.padding=3; po.bilinear=True; po.create_image=True; po.bruteForce=False; po.rotate_charts=True
 groups={}
-for a in LM: groups.setdefault((a[0]['name'],) if a[0]['name']=='floor' else (a[0]['oid'],),[]).append(a)
+for a in LM: groups.setdefault((a[0]['name'],) if a[0]['name'] in('floor','suolo') else (a[0]['oid'],),[]).append(a)
 packs=[]
 for k,g in groups.items():
     P=np.concatenate([a[1] for a in g]); off=np.cumsum([0]+[len(a[1]) for a in g]); F=np.concatenate([a[4]+off[i] for i,a in enumerate(g)])
     # fonde per posizione+normale: le cuciture delle foto non devono tagliare la luce
     N=np.concatenate([a[2] for a in g]); key=np.concatenate([np.round(P*20000).astype('i8'),np.round(N*40).astype('i8')],1); _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True)
     at.add_mesh((P[ix]*g[0][0]['lm']).astype('f4'),inv.reshape(-1)[F].astype('u4'),N[ix].astype('f4')); packs.append((g,off,F,P,N))
-at.generate(co,po); print('atlante',at.width,at.height,'pagine',at.atlas_count,'isole',at.chart_count,'uso',[round(at.get_utilization(i),2) for i in range(at.atlas_count)],f'{time.time()-t0:.1f}s',flush=True)
+at.generate(co,po); print('atlante',at.width,at.height,'pagine',at.atlas_count,'isole',at.chart_count,'uso',[round(at.get_utilization(i),2) for i in range(at.atlas_count)],f'{time.time()-t0:.1f}s',flush=True); assert at.atlas_count==1,'la mappa della luce non ci sta in una pagina: abbassare lm'
 outLM=[]
 for gi,(g,off,F,P,N) in enumerate(packs):
     vm,ind,uv=at[gi]; asg=at.get_mesh_vertex_assignment(gi) if hasattr(at,'get_mesh_vertex_assignment') else None
@@ -55,7 +55,9 @@ def img(sock):
         sock=nx[0]
 M={}
 for n,i in mats.items():
-    if n in MATS: d=dict(MATS[n]); d['files']=texdir(d['tex']) if d['tex'] else None
+    if n in MATS:
+        d=dict(MATS[n]); d['files']=texdir(d['tex']) if d['tex'] else None
+        if d.get('foglia'): d['alpha']=True; d['files']['alpha']=d['files']['diff'].replace('diff.jpg','alpha.png')
     else:
         m=bpy.data.materials[n]; b=next((x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'),None); d=dict(tex='ph',size=1,tint=(1,1,1),rough=1,nor=1,metal=1)
         if b:

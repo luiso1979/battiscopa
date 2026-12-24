@@ -1,6 +1,9 @@
 """Scarica in assets_src/ tutto quello che serve a rifare la casa: Poly Haven e ambientCG (CC0), caratteri di Google Fonts. Circa 650 MB.
 Uso: python3 fetch.py            tutto
-     python3 fetch.py altro      solo cielo, legni 8K, copertine, ambientCG e caratteri"""
+     python3 fetch.py altro      solo cielo, legni 8K, copertine, ambientCG e caratteri
+     python3 fetch.py loft ...   quello che serve alle case nuove (elenchi.py)
+     python3 fetch.py suoni      registrazioni (fonti_suoni.json) e brani (musica.py), tutto CC0, circa 250 MB
+     python3 fetch.py persone    corpi di MakeHuman e stoffe dei vestiti, CC0, circa 100 MB"""
 from radice import RADICE
 import json, os, sys, zipfile, urllib.request, concurrent.futures as cf
 SRC=os.environ.get('SRC_DIR',RADICE+'assets_src'); UA={'User-Agent':'Mozilla/5.0 (rc-house build)'}
@@ -30,6 +33,8 @@ def model(i,r):
     f=js(f'https://api.polyhaven.com/files/{i}')['gltf']; r=r if r in f else sorted(f)[0]; g=f[r]['gltf']; d=f'{SRC}/models/{i}'
     out=[(g['url'],f'{d}/{i}.gltf')]
     for k,v in g['include'].items(): out.append((v['url'],f'{d}/{k}'))
+    for k,v in js(f'https://api.polyhaven.com/files/{i}').items(): # le foglie: il gltf non porta la mappa dei ritagli
+        if k.lower().endswith('alpha'): q=v.get('1k') or v[sorted(v)[0]]; e='png' if 'png' in q else 'jpg'; out.append((q[e]['url'],f'{d}/textures/{i}_{k.lower()}_1k.{e}'))
     return out
 def tex(i,r):
     f=js(f'https://api.polyhaven.com/files/{i}'); out=[]
@@ -50,6 +55,53 @@ def altro():
     out+=[(f'https://ambientcg.com/get?file={n}_1K-JPG.zip',f'{SRC}/acg/{n}.zip') for n in ACG]
     return out+[(f'https://raw.githubusercontent.com/google/fonts/main/{d}/{n}.ttf',f'{SRC}/fonts/{n}.ttf') for d,L in FONT.items() for n in L]
 ACG=('Cardboard004','Leather037')
+def case(L):
+    """tutto cio che serve alle case L, letto da elenchi.py"""
+    import elenchi as E
+    voci=lambda D:sorted({q for c in L for q in D[c].split()}); m=[q.split(':') for q in voci(E.MODELLI)]; t=[q.split(':') for q in voci(E.FOTO)]; out=[]; mai=set(os.listdir(SRC+'/tex'))
+    def prova(f,a):
+        try: return f(*a)
+        except Exception as e: print('NON TROVATO',a,e); return []
+    with cf.ThreadPoolExecutor(8) as ex:
+        for r in ex.map(lambda a:prova(model,a),[a for a in m if not os.path.exists(f'{SRC}/models/{a[0]}')]): out+=r
+        for r in ex.map(lambda a:prova(tex,a),[a for a in t if a[0] not in mai]): out+=r
+    for q in voci(E.CIELI): n,r=q.split(':'); out.append((js(PH+n)['hdri'][r]['hdr']['url'],f'{SRC}/hdri/{n}_{r}.hdr'))
+    return out,[a for a in voci(E.ACG)]
+def zippa(L):
+    for n in L:
+        if os.path.isdir(f'{SRC}/acg/{n}'): continue
+        get(f'https://ambientcg.com/get?file={n}_1K-JPG.zip',f'{SRC}/acg/{n}.zip')
+        try:
+            with zipfile.ZipFile(f'{SRC}/acg/{n}.zip') as z: z.extractall(f'{SRC}/acg/{n}')
+        except Exception as e: print('acg',n,e)
+def suoni():
+    """le registrazioni sono di freesound.org: qui si prendono dalle copie su Hugging Face, che non chiedono l'iscrizione e portano la stessa licenza"""
+    import musica, urllib.parse as up; H='https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/'; T='https://datasets-server.huggingface.co/rows?dataset=benjamin-paine/freesound-laion-640k&config=default'
+    for i,v in json.load(open(RADICE+'pipeline/fonti_suoni.json')).items():
+        if 'fsd50k' in v: get(f"{H}{v['fsd50k']}/{i}.wav",f'{SRC}/suoni/{i}.wav'); continue
+        if os.path.exists(f'{SRC}/suoni/{i}.flac'): continue
+        w=js(f"{T}&split={v['riga'][0]}&offset={v['riga'][1]}&length=1")['rows'][0]['row']
+        if w['freesound_id']!=int(i) or w['license']!=0: print('NON TORNA',i,w['freesound_id'],w['license']); continue
+        get(w['audio'][0]['src'],f'{SRC}/suoni/{i}.flac')
+    for a,n,*_ in musica.BRANI.values(): get(f'https://archive.org/download/{a}/{up.quote(n)}',f'{SRC}/musica/{n}')
+STOFFE=('gingham_check','knitted_fleece','quatrefoil_jacquard_fabric','velour_velvet','ribbed_corduroy','crepe_satin','caban','cotton_jersey','polar_fleece','hessian_230')
+def persone():
+    """la rete umana di MakeHuman con le sue forme e i pesi delle ossa (dati CC0 dentro il programma MPFB), e le stoffe di Poly Haven"""
+    for n in STOFFE+('rough_linen',):
+        if not os.path.exists(f'{SRC}/tex/{n}/diff.jpg'): [get(*a) for a in tex(n,'2k' if n=='rough_linen' else '1k')]
+    if os.path.exists(f'{SRC}/umani/3dobjs/base.obj'): return
+    get('https://github.com/makehumancommunity/mpfb2/archive/refs/heads/master.zip',f'{SRC}/mpfb2.zip'); D='/src/mpfb/data/'
+    with zipfile.ZipFile(f'{SRC}/mpfb2.zip') as z:
+        for i in z.infolist():
+            a,_,b=i.filename.partition(D)
+            if i.is_dir() or not b.startswith(('3dobjs/base.obj','targets/','rigs/standard/')) or '..' in b: continue
+            p=f'{SRC}/umani/{b}'; os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'wb').write(z.read(i))
+if __name__=='__main__' and sys.argv[1:]==['suoni']: suoni(); sys.exit()
+if __name__=='__main__' and sys.argv[1:]==['persone']: persone(); sys.exit()
+if __name__=='__main__' and sys.argv[1:] and sys.argv[1]!='altro':
+    J,A=case(sys.argv[1:]); print(len(J),'file'); 
+    with cf.ThreadPoolExecutor(10) as ex: list(ex.map(lambda a:get(*a),J))
+    zippa(A); sys.exit()
 if __name__=='__main__':
     solo=sys.argv[1:]==['altro']
     with cf.ThreadPoolExecutor(8) as ex:
