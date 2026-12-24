@@ -26,7 +26,7 @@ export class Car {
     const yr = w[0] * up[0] + w[1] * up[1] + w[2] * up[2], vs = v[0] * rt[0] + v[1] * rt[1] + v[2] * rt[2], vsf = vs - yr * WB, blend = sst(.5, 1.9, vF), beta = Math.atan2(vsf, Math.max(sp, .4)), str = inp.str; const low = T.low * this.sterzo; let tgt = str * low * (1 - blend) + clamp(beta * .94 + str * T.alpha, -.56, .56) * blend; if (vF < -.1) tgt = str * low; const ds = 9.5 * H * this.sterzo; this.steer += clamp(tgt - this.steer, -ds, ds);
     const cs = Math.cos(this.steer), sn = Math.sin(this.steer), bo = this.boost > 0; let thr = inp.thr, brk = inp.brk;
     // motore: w0 e la curva di spinta, uguale per tutti; wm e la punta di questa macchina con il segnale che ha adesso. Cambia solo la cima della curva, da wk in su
-    const w0 = T.wmax * (bo ? 1.34 : 1) * this.power * (W.M.rapporto ?? 1), wm = w0 * PUNTA * this.vel * this.segnale, wk = .8 * Math.min(w0, wm), tk = (1 - wk / w0) / (wm - wk), tq = T.torque * (bo ? 1.75 : 1) * this.power; let sumT = 0, avg = 0;
+    const w0 = T.wmax * (bo ? 1.34 : 1) * this.power * (W.M.rapporto ?? 1), wm = w0 * PUNTA * this.vel * this.segnale, wk = .8 * Math.min(w0, wm), tk = (1 - wk / w0) / (wm - wk), su = Math.min(1, Math.max(0, fw[2] * inp.thr * 2.2)), tq = T.torque * (bo ? 1.75 : 1) * (this.power + (1 - this.power) * su); let sumT = 0, avg = 0; // in salita la spinta e quella piena a tutti i livelli: se no sulle scale ci si pianta
     const L = [0, 0, 0], F = [0, 0, 0, 0, 0, 0], g = this.gr;
     for (let i = 0; i < 4; i++) {
       const wh = this.wheels[i], sx = i & 1 ? -1 : 1, front = i < 2; this.pt([sx * TR, front ? WB : -WB, WR + BUMP], L); let t = 0, nx = 0, ny = 0, nz = 1, hit = false, kk = 0;

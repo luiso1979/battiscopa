@@ -6,11 +6,11 @@ import { SUOLI } from './suoli.js';
 // velocita raggiungibile = punta della macchina x segnale
 // segnale = picco della frequenza x (quanto resta dopo la distanza) x (quanto resta dopo i muri), mai sotto il minimo
 export const SEGNALE = {
-  minimo: .48,     // anche dietro tutta la casa la macchina va a meta della sua punta, e i comandi arrivano sempre tutti
-  raggio: 11.5,       // metri a cui, senza muri, il segnale si dimezza (radio e antenna di serie)
+  minimo: .42,     // anche dietro tutta la casa la macchina va a due quinti della sua punta, e i comandi arrivano sempre tutti
+  raggio: 9.5,     // metri a cui, senza muri, il segnale si dimezza (radio e antenna di serie)
   mano: 1.05,      // altezza del telecomando sopra il pavimento
   // muro di spessore normale (12 cm) preso di fronte alla frequenza media: ne passa e^-valore
-  muri: { cartongesso: .1, legno: .17, mattoni: .45, cemento: .84 },
+  muri: { cartongesso: .13, legno: .22, mattoni: .58, cemento: 1.05 },
   spessore: .5,    // un muro spesso il quadruplo attenua 4^.5 = il doppio
   sbieco: .5,      // idem per chi lo attraversa di sbieco e ne trova di piu
   sbiecoMax: 3,
@@ -26,20 +26,20 @@ export const FREQUENZE = {
 
 // ---------------------------------------------------------------- macchina
 // punta di velocita di una macchina di serie con segnale pieno, rispetto a TUNE.wmax (physics.js). La spinta in accelerazione e la stessa per tutte
-export const PUNTA = .92;
+export const PUNTA = .62;
 // le gomme vedono quattro famiglie di suolo
 export const FAMIGLIE = { liscio: ['legno', 'marmette', 'compensato', 'tavolino', 'cemento', 'lamiera', 'cartone', 'pietra', 'cotto', 'piastrelle', 'assito'], morbido: ['tappeto', 'moquette', 'cuscino', 'materasso'], sciolto: ['ghiaia', 'terra', 'paglia', 'massetto'], gelo: ['neve', 'ghiaccio'] };
 // Un pezzo moltiplica le caratteristiche: vel punta, stab stabilita, raggio del segnale, presa per famiglia di suolo. Ognuno da qualcosa e toglie qualcosa
 export const PEZZI = {
   motore: {
-    serie: { n: 'Motore di serie', d: 'Fa il suo dovere' },
-    spinto: { n: 'Motore spinto', d: 'Più velocità, ma le spazzole disturbano la radio', vel: 1.05, raggio: .7 },
-    schermato: { n: 'Motore schermato', d: 'Non disturba la radio, ma gira più piano', vel: .966, raggio: 1.28 },
+    serie: { n: 'Motore di serie', d: 'Piano, ma docile: perdona quasi tutto', stab: 1.18 },
+    spinto: { n: 'Motore spinto', d: 'Il più veloce, ma scappa di mano e disturba la radio', vel: 1.48, stab: .62, raggio: .84, minimo: .92 },
+    schermato: { n: 'Motore schermato', d: 'Più veloce, e la radio arriva lontano. Ma perdona meno', vel: 1.17, stab: .94, raggio: 1.28 },
   },
   telaio: {
     serie: { n: 'Telaio di serie', d: 'Né leggero né pesante' },
-    zavorra: { n: 'Telaio zavorrato', d: 'Piombo in basso: sta incollata, ma pesa', vel: .985, stab: 1.38 },
-    forato: { n: 'Telaio alleggerito', d: 'Corre di più e balla di più', vel: 1.025, stab: .75 },
+    zavorra: { n: 'Telaio zavorrato', d: 'Piombo in basso: doma anche il motore spinto, ma pesa', vel: .96, stab: 1.5 },
+    forato: { n: 'Telaio alleggerito', d: 'Corre di più e balla di più', vel: 1.04, stab: .70 },
   },
   gomme: {
     serie: { n: 'Gomme miste', d: 'Vanno dappertutto, senza brillare' },
@@ -58,8 +58,9 @@ export const PEZZI = {
     alta: { n: 'Radio 2,4 GHz', d: 'Al massimo in campo libero, i muri la fermano', freq: 'alta' },
   },
 };
-// come sono montate le macchinine degli avversari nelle gare normali
-export const RIVALI = [{ radio: 'bassa' }, { telaio: 'forato', antenna: 'corta' }, { radio: 'alta', antenna: 'corta' }, { motore: 'spinto', telaio: 'zavorra', antenna: 'lunga' }, { telaio: 'zavorra' }];
+// come sono montate le macchinine degli avversari nelle gare normali. Il motore no: nel campionato lo decide il capitolo (campionato.js), nelle gare libere e lo stesso di chi gioca
+export const RIVALI = [{ radio: 'bassa' }, { telaio: 'forato', antenna: 'corta' }, { radio: 'alta', antenna: 'corta' }, { telaio: 'zavorra', antenna: 'lunga' }, { telaio: 'zavorra' }];
+export const piuPiano = L => L.reduce((a, b) => (PEZZI.motore[b].vel ?? 1) < (PEZZI.motore[a].vel ?? 1) ? b : a);
 export const DI_SERIE = { motore: 'serie', telaio: 'serie', gomme: 'serie', antenna: 'serie', radio: 'media' };
 // Le macchine. Quelle dei boss si vincono e tengono il pregio e il difetto del padrone, qualunque pezzo ci si monti
 export const MACCHINE = {
@@ -75,6 +76,6 @@ export const MACCHINE = {
 // caratteristiche finali di una macchina con i suoi pezzi: tutto moltiplicato
 export function scheda(macchina = 'buggy', pezzi = DI_SERIE) {
   const M = MACCHINE[macchina] ?? MACCHINE.buggy, s = { vel: 1, stab: 1, raggio: 1, presa: { liscio: 1, morbido: 1, sciolto: 1, gelo: 1 }, minimo: M.minimo ?? SEGNALE.minimo, picco: M.picco ?? 1, sterzo: M.sterzo ?? 1, spinge: M.spinge ?? 1 };
-  for (const p of [M, ...Object.keys(PEZZI).map(k => PEZZI[k][pezzi[k]] ?? PEZZI[k][DI_SERIE[k]])]) { for (const k of ['vel', 'stab', 'raggio']) s[k] *= p[k] ?? 1; for (const f in p.presa ?? {}) s.presa[f] *= p.presa[f]; if (p.freq) s.freq = p.freq; }
+  for (const p of [M, ...Object.keys(PEZZI).map(k => PEZZI[k][pezzi[k]] ?? PEZZI[k][DI_SERIE[k]])]) { for (const k of ['vel', 'stab', 'raggio']) s[k] *= p[k] ?? 1; for (const f in p.presa ?? {}) s.presa[f] *= p.presa[f]; if (p.freq) s.freq = p.freq; if (p !== M) s.minimo *= p.minimo ?? 1; }
   if (M.freq) s.freq = M.freq; s.F = FREQUENZE[s.freq]; s.R = SEGNALE.raggio * s.raggio; s.suolo = Float32Array.from(SUOLI, q => { for (const f in FAMIGLIE) if (FAMIGLIE[f].includes(q.n)) return s.presa[f]; return 1; }); return s;
 }

@@ -4,7 +4,7 @@ import { TEAMS, DI_CASA } from './carpose.js';
 const $ = s => document.querySelector(s), K = Object.keys(PEZZI), hex = c => '#' + c.map(v => Math.round(255 * Math.min(1, v * 1.35) ** (1 / 2.2)).toString(16).padStart(2, '0')).join('');
 const CORTO = { motore: { serie: 'Di serie', spinto: 'Spinto', schermato: 'Schermato' }, telaio: { serie: 'Di serie', zavorra: 'Zavorrato', forato: 'Alleggerito' }, gomme: { serie: 'Miste', lisce: 'Lisce', tasselli: 'Tassellate', chiodi: 'Chiodate' }, antenna: { serie: 'Di serie', lunga: 'A frusta', corta: 'Corta' }, radio: { media: '868 MHz', bassa: '27 MHz', alta: '2,4 GHz' } };
 // righe del foglio: nome, valore della scheda, valori che corrispondono a barra vuota e piena
-const RIGHE = [['Velocità', q => q.vel, .84, 1.20], ['Stabilità', q => q.stab, .30, 1.90], ['Raggio', q => q.raggio, .50, 1.50]], PRESA = [['Liscio', 'liscio', .72, 1.14], ['Tappeti', 'morbido', .72, 1.14], ['Terra', 'sciolto', .72, 1.44], ['Ghiaccio', 'gelo', .72, 2.4]];
+const RIGHE = [['Velocità', q => q.vel, .80, 1.62], ['Stabilità', q => q.stab, .30, 1.90], ['Raggio', q => q.raggio, .55, 1.50]], PRESA = [['Liscio', 'liscio', .72, 1.14], ['Tappeti', 'morbido', .72, 1.14], ['Terra', 'sciolto', .72, 1.44], ['Ghiaccio', 'gelo', .72, 2.4]];
 // un cerchio fatto a pennarello attorno al pezzo montato
 const CERCHIO = '<svg class="segno" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M58 5C28 1 4 20 4 50c0 32 24 46 48 45 28-1 45-20 44-47C95 22 74 4 44 7"/></svg>';
 export class Banco {
