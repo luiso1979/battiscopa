@@ -1,6 +1,28 @@
 # Battiscopa, Gran Premio di casa
 
-Sei macchinine radiocomandate in un appartamento. Gira nel browser con WebGPU, senza motore, senza librerie, senza passaggi di compilazione: `game/` è già il gioco.
+Macchinine radiocomandate che corrono dentro case vere. Gira nel browser con WebGPU, senza motore, senza librerie, senza passaggi di compilazione: `game/` è già il gioco.
+
+## Le case
+
+| Casa | Che cosa ha di suo |
+|---|---|
+| Appartamento | Il tavolino da saltare e il divano sotto cui passare |
+| Loft | Un'ex officina: rettilinei lunghi e il salto dal soppalco al divano, che fa da scorciatoia |
+| Cantiere | Muri sfondati, e tutto ciò che è leggero resta dove lo spingi |
+| Villetta del playboy | Due piani: su per la rampa di libri e assi, giù saltando i gradini o piano sui cuscini |
+| Casale | Dallo sterrato dell'aia al buio della dispensa, con le gomme ancora sporche |
+| Baita di Natale | Di notte coi fari: attorno all'albero (o sotto, trenino permettendo) e fuori sulla terrazza ghiacciata |
+| Villa stregata | Ragnatele che frenano, una libreria girevole che ogni tanto si apre, la cantina; all'ultimo giro si spengono tutte le candele |
+
+## Il segnale
+
+La macchinina va forte dove arriva il segnale del telecomando. Prima della gara scegli dove metterti nella casa: la pianta si illumina dove il segnale arriva e resta buia dove no. Cala con la distanza e con i muri, e ogni materiale lo ferma a modo suo: cartongesso, legno, mattoni, cemento armato. Le frequenze basse passano meglio i muri ma non danno mai il massimo, quelle alte il contrario. I comandi arrivano sempre subito: cambia solo quanto puoi correre.
+
+## Banco da lavoro e campionato
+
+Sul banco si cambiano macchina, motore, telaio, gomme, antenna e radio. Ogni pezzo dà qualcosa e toglie qualcosa, e il foglio accanto dice che cosa cambia. La livrea è solo bellezza.
+
+Il campionato attraversa le sette case. In ognuna: il giro di casa, un secondo percorso con passaggi aperti o chiusi, una sfida a tempo da un posto obbligato, e il padrone di casa. Chi lo batte si prende la sua macchinina e apre la casa dopo. I padroni di casa sono persone, viste dall'altezza di una macchinina: ciabatte, stivali, vestaglia. Anche tu sei in casa, dove hai scelto di metterti, e una mano gigante posa la macchinina in griglia. I progressi restano nel browser. In gara libera le case sono tutte aperte; in Opzioni, «Garage: tutto aperto» dà subito tutti i pezzi.
 
 ## Provarlo in locale
 
@@ -22,6 +44,14 @@ Poi http://localhost:8000 con Chrome o Edge aggiornati, Safari 26, Firefox recen
 | Rimetti in pista | R | Share | View |
 | Pausa | Esc | Options | Menu |
 
+**In due**, a schermo diviso (sopra e sotto o affiancati): con due controller uno a testa, con uno solo l'altro usa la tastiera, senza controller si divide la tastiera.
+
+| In due sulla tastiera | Chi sta a sinistra | Chi sta a destra |
+|---|---|---|
+| Gas, freno, sterzo | W S A D | frecce |
+| Derapata, usa l'oggetto | Spazio, Maiusc | Maiusc destro, Invio |
+| Visuale, guarda dietro, rimetti | C, V, R | `.` `,` Canc |
+
 Grilletti e levetta sono analogici, il controller vibra (dove il browser lo permette), i menu si usano dal controller, e se si scollega la gara va in pausa.
 
 Dalla pausa si può fare una foto: la gara si ferma e si gira attorno alla macchinina a piena risoluzione. Altri tasti: M spegne l'audio, G fa guidare il computer al posto tuo, T mostra i tempi della scheda grafica passata per passata.
@@ -29,21 +59,35 @@ Dalla pausa si può fare una foto: la gara si ferma e si gira attorno alla macch
 ## Dentro `game/src`
 
 - `renderer.js`, `wgsl_*.js`: il disegno. Luce rimbalzata precalcolata, sole e ombre in tempo reale, riflessi del pavimento, accumulo nel tempo con risoluzione che segue la scheda grafica, sfocatura, mosso, pellicola.
-- `fx.js`: pelo dei tappeti, pulviscolo, raggi di sole, segni delle gomme e del latte.
+- `fx.js`: pelo dei tappeti, pulviscolo, raggi di sole, fiamme, segni delle gomme, del latte e del fango.
 - `dynamic.js`, `carpose.js`, `stage.js`: macchinine e oggetti che si muovono.
-- `physics.js`, `world.js`: fisica a 240 passi al secondo, quattro sospensioni e quattro gomme vere, urti contro un campo di distanze della casa.
+- `physics.js`, `world.js`, `suoli.js`: fisica a 240 passi al secondo, quattro sospensioni e quattro gomme vere, urti contro un campo di distanze della casa, presa e rumore di ogni pavimento.
 - `game.js`, `track.js`, `assist.js`: gara, avversari, oggetti, percorso, aiuto allo sterzo.
+- `mappe.js`, `mappe/*.js`: le case. Percorso, scorciatoie, oggetti sparsi, riprese e tutto ciò che cambia da una all'altra.
+- `assetti.js`: tutti i numeri di segnale, frequenze, pezzi e macchine. `segnale.js` li applica ai muri della casa, `posti.js` dice dove si può stare in piedi.
+- `posto.js`, `banco.js`: le schermate «Dove ti metti?» e banco da lavoro.
+- `giri.js`, `campionato.js`, `boss.js`: gli altri percorsi di ogni casa, tappe e premi, i sette padroni di casa.
 - `prof.js`: tempi della scheda grafica.
-- `input.js`, `sound.js`, `ui.js`, `camera.js`, `main.js`: comandi, suoni sintetizzati, schermate, operatore, ciclo principale.
+- `input.js`, `sound.js`, `ui.js`, `camera.js`, `main.js`: comandi, suoni e musica, schermate, operatore, ciclo principale.
 
-## Rifare la casa (`pipeline/`)
+## Rifare le case (`pipeline/`)
 
-Python 3.13 con `bpy` 5.2, `xatlas`, `numpy`, `pillow`, `opencv-python`; Embree 4 e Open Image Denoise 2 in `tools/embree` e `tools/oidn`. Provata su Linux.
+Python 3.13 con `bpy` 5.2, `xatlas`, `numpy`, `pillow`, `opencv-python`, `pycairo`; Embree 4 e Open Image Denoise 2 in `tools/embree` e `tools/oidn`. Provata su Linux.
 
-In ordine: `fetch.py` (scarica circa 650 MB in `assets_src/`), `cielo.py`, `books_atlas.py`, `node tools_dev/dump_line.mjs` (frecce e croci di nastro), `house.py`, `export.py`, `textures.py`, `floors.py`, `rugs.py`, `bake.py 256 4`, `pack.py`, `car.py`, `liveries.py`, `props.py`, `packdyn.py`, `collide.py`, `impacchetta.py` (trasforma i `.bin` nei `.bin.json` che il gioco scarica). I programmi C++ in `pipeline/native` si compilano con la riga scritta in cima a ciascuno. I percorsi partono dalla cartella del progetto (`radice.py`).
+`python3 fetch.py` scarica in `assets_src/` quello che serve all'appartamento e alle macchinine (circa 650 MB), `python3 fetch.py loft cantiere villetta casale baita villa` quello delle altre case (`elenchi.py`), `python3 fetch.py persone` i corpi e le stoffe. I programmi C++ in `pipeline/native` si compilano con la riga scritta in cima a ciascuno.
+
+Una casa è un modulo in `pipeline/case/`: la costruisce con i pezzi di `stanze.py` e `kit.py`, che annotano da soli urti, superfici, finestre e lampade. Poi:
+
+```
+bash pipeline/run.sh loft house export textures cose "bake 48 2" pack collide
+```
+
+`bake 48 2` è la luce di prova (un paio di minuti su due core), `bake 192 3` quella buona (circa dieci). `disegni.py <casa>` fa tappeti e cielo, `manifesti.py` i poster della villetta, `natale.py` rametti, carte da regalo e cielo della baita, `stregata.py` carte da parati e ritratti della villa, `suoni.py` e `musica.py` ritagliano registrazioni e brani (`fetch.py suoni` li scarica), `impacchetta.py` scrive quanto pesa ogni casa, `crediti.py` aggiorna l'elenco delle risorse in `CREDITS.md`.
+
+Macchinine e oggetti comuni: `car.py`, `liveries.py`, `props.py`, `packdyn.py`. Macchinine dei boss: `carrozza.py`, `macchine.py`, `ruote.py`, `vernici.py`, `packauto.py`. Banco da lavoro: `banco.py`. Piante: `piante.py`. Persone: `corpo.py` (corpi di MakeHuman in posa), `cucito.py` (vestiti lasciati cadere con la stoffa simulata di Blender), `scarpe.py`, `tessuti.py`, `persone.py` (chi sono), `packgente.py`. Appartamento: anche `cielo.py`, `books_atlas.py`, `floors.py`, `rugs.py`.
 
 Cosa rilanciare dopo ogni tipo di modifica è scritto in `CLAUDE.md`.
 
 ## Prove (`tools_dev/`)
 
-`race.mjs` corre gare intere senza grafica; `human.mjs` guida con riflessi umani e conta gli urti; `play.py` gioca il gioco vero in un Chrome senza finestra e fa le foto (serve `playwright`); `pad_test.js` simula i controller; `audio.py` registra il suono.
+`race.mjs <casa>` corre gare intere senza grafica; `human.mjs <casa>` guida con riflessi umani e conta gli urti; `cam.mjs <casa>` cerca i punti in cui la telecamera resta schiacciata; `play.py` gioca il gioco vero in un Chrome senza finestra e fa le foto (serve `playwright`); `pad_test.js` simula i controller; `audio.py` registra il suono. Per il bilanciamento: `bilancio.mjs` prova tutti gli assetti in tutti i posti, `vero.mjs` li controlla con la fisica vera, `duelli.mjs` fa correre i boss, `sfide.mjs` calcola i tempi da battere.
