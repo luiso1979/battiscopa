@@ -26,9 +26,23 @@ Il percorso è segnato sul pavimento con il nastro: righe bianche ai lati, cordo
 
 Sul banco si cambiano macchina, motore, telaio, gomme, antenna e radio. Ogni pezzo dà qualcosa e toglie qualcosa, e il foglio accanto dice che cosa cambia. La livrea è solo bellezza.
 
-Si comincia piano. Il motore di serie va adagio e perdona quasi tutto; quello schermato corre di più, porta il segnale lontano e perdona meno; quello spinto fa quasi una volta e mezza la velocità di serie, ma scappa di mano e disturba la radio. Il telaio zavorrato lo calma e costa un po' di velocità, quello alleggerito fa il contrario. Nelle gare libere gli avversari montano il tuo stesso motore, nel campionato quello del capitolo.
+Si comincia piano. Il motore di serie va adagio e perdona quasi tutto; quello schermato corre di più, porta il segnale lontano ma scoda; quello spinto fa quasi una volta e mezza la velocità di serie, ma scappa di mano e disturba la radio. Il telaio zavorrato calma la macchina e la frena, quello alleggerito fa il contrario. Due pezzi opposti si aiutano solo a metà: un pregio riduce il difetto di un altro, non lo cancella. Così nessun assetto va bene dappertutto, e ogni casa chiede il suo.
 
-Il campionato attraversa le sette case. In ognuna: il giro di casa, un secondo percorso con passaggi aperti o chiusi, una sfida a tempo da un posto obbligato, e il padrone di casa. Chi lo batte si prende la sua macchinina e apre la casa dopo. I padroni di casa sono persone, viste dall'altezza di una macchinina: ciabatte, stivali, vestaglia. Anche tu sei in casa, dove hai scelto di metterti, e una mano gigante posa la macchinina in griglia. I progressi restano su quel computer. In gara libera le case sono tutte aperte; in Opzioni, «Garage: tutto aperto» dà subito tutti i pezzi.
+Il campionato attraversa le sette case. In ognuna: il giro di casa, un secondo percorso con passaggi aperti o chiusi, una sfida a tempo da un posto obbligato, e il padrone di casa. Chi lo batte si prende la sua macchinina e apre la casa dopo. Di capitolo in capitolo gli avversari guidano meglio, montano i pezzi giusti per la casa e usano le pile al momento giusto; ogni padrone di casa ha il suo potere preferito. I padroni di casa sono persone, viste dall'altezza di una macchinina: ciabatte, stivali, vestaglia. Anche tu sei in casa, dove hai scelto di metterti, e una mano gigante posa la macchinina in griglia. I progressi restano su quel computer. In gara libera le case sono tutte aperte; in Opzioni, «Garage: tutto aperto» dà subito tutti i pezzi.
+
+## Le pile sulla pista
+
+Si raccolgono passandoci sopra, una alla volta, e fanno male davvero: chi viene colpito fa un giro su se stesso senza presa e perde il turbo.
+
+| Pila | Che cosa fa |
+|---|---|
+| Pila carica | Un secondo e mezzo di turbo, e chi tocchi va in testacoda |
+| Pallina matta | Parte verso chi hai davanti: se lo prende, testacoda. Poi rimbalza per la stanza |
+| Biglie | Dodici, dietro di te: chi ci passa sopra va in testacoda |
+| Goccio di latte | Una pozza dietro di te: bagna le gomme, e per un po' non si curva |
+| Interferenza | Toglie quasi tutto il segnale a chi hai davanti, per quasi tre secondi. Nei duelli all'avversario, ovunque sia |
+
+Se sei indietro escono più spesso turbo e interferenza, se sei davanti biglie e latte.
 
 ## Programma per Windows, Mac e Linux
 
@@ -82,7 +96,7 @@ Grilletti e levetta sono analogici, il controller vibra (dove il browser lo perm
 
 Dalla pausa si può fare una foto: la gara si ferma e si gira attorno alla macchinina a piena risoluzione. Altri tasti: M spegne l'audio, G fa guidare il computer al posto tuo, T accende il pannello per sviluppatori.
 
-Quel pannello si accende anche da Opzioni, «Sviluppatore»: fotogrammi al secondo, tempi del processore e della scheda grafica, risoluzione, scatti con l'ora e il punto della pista, errori. «Copia la diagnosi» mette tutto in un testo da incollare in un messaggio.
+Quel pannello si accende anche da Opzioni, «Sviluppatore»: fotogrammi al secondo, tempi del processore e della scheda grafica, risoluzione, scatti con l'ora e il punto della pista, errori, record e ultime gare. «Copia la diagnosi» mette tutto in un testo da incollare in un messaggio.
 
 ## Dentro `game/src`
 
@@ -119,4 +133,4 @@ Cosa rilanciare dopo ogni tipo di modifica è scritto in `CLAUDE.md`.
 
 ## Prove (`tools_dev/`)
 
-`race.mjs <casa>` corre gare intere senza grafica; `human.mjs <casa> [pezzi]` guida con riflessi umani e conta gli urti; `cam.mjs <casa>` cerca i punti in cui la telecamera resta schiacciata; `play.py` gioca il gioco vero in un Chrome senza finestra e fa le foto (serve `playwright`); `pad_test.js` simula i controller; `audio.py` registra il suono. Per il bilanciamento: `bilancio.mjs` prova tutti gli assetti in tutti i posti, `vero.mjs` li controlla con la fisica vera, `duelli.mjs` fa correre i boss, `sfide.mjs` calcola i tempi da battere.
+`race.mjs <casa>` corre gare intere senza grafica; `human.mjs <casa> [pezzi]` guida con riflessi umani e conta gli urti; `cam.mjs <casa>` cerca i punti in cui la telecamera resta schiacciata; `play.py` gioca il gioco vero in un Chrome senza finestra e fa le foto (serve `playwright`); `pad_test.js` simula i controller; `audio.py` registra il suono. Per il bilanciamento: `universali.mjs` prova ogni macchina con ogni pezzo in ogni casa e dice se una combinazione va bene dappertutto, `bilancio.mjs` lo fa casa per casa, `vero.mjs` li controlla con la fisica vera, `storia.mjs` corre tutto il campionato con un guidatore simulato, `duelli.mjs` fa correre i boss, `sfide.mjs` calcola i tempi da battere.

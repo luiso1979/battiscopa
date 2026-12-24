@@ -24,6 +24,8 @@ Gioco di corse nel browser: macchinine radiocomandate dentro case vere, una mapp
 | Controllare che la pista non tocchi i mobili | `node tools_dev/line.mjs <casa>` |
 | Correre tutti i giri di una casa, anche i secondi e i contromano | `node tools_dev/giri.mjs [case] [livelli] [motore di tutti]` |
 | Provare ogni assetto in ogni posto (modello veloce, 5-10 s a casa) | `node tools_dev/bilancio.mjs [case]` |
+| Controllare che nessuna combinazione di macchina e pezzi vada bene dappertutto (20 s) | `node tools_dev/universali.mjs [passo] [prove.json]` |
+| Correre tutta la storia con un guidatore simulato: quante volte si passa ogni tappa (10 min) | `node tools_dev/storia.mjs <livello> <gare> [case]` |
 | Vedere quanto sono battibili i boss | `node tools_dev/duelli.mjs tutti <livello> <gare>`, uno solo con `duello.mjs` |
 | Ricalcolare i tempi delle sfide | `node tools_dev/sfide.mjs [case]`, poi copiarli in `campionato.js` |
 | Guardare una persona senza aprire il gioco | `cd pipeline && python3 provagente.py foto.jpg <nome> tutta,terra,piedi,testa 14` |
@@ -52,12 +54,14 @@ Nel gioco: T (o Opzioni, «Sviluppatore») apre il pannello con fotogrammi, temp
 
 Dove si regola:
 
-- **segnale, muri, frequenze, pezzi, macchine: solo `assetti.js`**. Dopo una modifica rilancia `bilancio.mjs`: dice se una scelta è diventata la migliore dappertutto
-- chi sono i boss, dove stanno, quanto sono bravi, che cosa dicono, di che colore hanno manica e guanto quando posano la macchinina: `boss.js`; quanto si addolciscono ai livelli bassi: `boss` in `PACE`
+- **segnale, muri, frequenze, pezzi, macchine: solo `assetti.js`**. Dopo una modifica rilancia `universali.mjs`: nessun assetto deve restare entro il 6% dal migliore in tutte le case. Ogni pezzo ha un pregio e un difetto di peso simile, e in `scheda()` due effetti opposti non si annullano (`ATTRITO`)
+- poteri delle pile: quanto fanno male in `POTERI` (`game.js`), il testacoda in `physics.js` (`testa`), quando li usano gli avversari in `conviene()`; `interferenza` sta in `assetti.js`
+- difficoltà della storia: `grinta` va da 0 a 1 dal primo all'ultimo capitolo e regola bravura (`cresce`), attese (`fretta`), astuzia e quanti avversari hanno l'assetto migliore per quella casa (`forti` in `PACE`, l'assetto è il terzo dei `rivali`). Si controlla con `storia.mjs`: con l'assetto giusto si passa quasi sempre all'inizio e poco più di metà delle volte alla fine, con uno docile sempre meno
+- chi sono i boss, dove stanno, quanto sono bravi, che pezzi montano, qual è il loro potere preferito, che cosa dicono, di che colore hanno manica e guanto quando posano la macchinina: `boss.js`; quanto si addolciscono ai livelli bassi: `boss` in `PACE`
 - vestiti di chi gioca, primo e secondo giocatore: `TINTE` in `stage.js`
 - ordine delle case, premi, sfide e tempi da battere: `campionato.js`
 - velocità, avversari e aiuto per livello: `PACE` in `game.js`
-- motore degli avversari: `rivali` di ogni capitolo in `campionato.js`; nelle gare libere è quello di chi gioca. Gli altri loro pezzi: `RIVALI` in `assetti.js`
+- motore e gomme degli avversari: `rivali` di ogni capitolo in `campionato.js`, uno per gara; nelle gare libere il motore è quello di chi gioca. Gli altri loro pezzi: `RIVALI` in `assetti.js`
 - strada segnata per terra, curve, cartelli: `strada.js` per dove e quanto, `nastro()` in `wgsl_common.js` per come si vede
 - vibrazione: i colpi sono gli `shock()` in `main.js`, la forza sta in `shake()` di `input.js`
 - motore, gomme, sospensioni: `TUNE` in `physics.js`
@@ -136,7 +140,7 @@ Aggiungere una casa: modulo in `pipeline/case/`, modulo in `game/src/mappe/`, ri
 - `main.js` serve `game/` da `app://battiscopa/` e dice lui i tipi dei file (`TIPI`): un'estensione nuova in `game/` va aggiunta lì, altrimenti su Windows può non caricarsi.
 - Nei pacchetti entra tutto `game/`, tranne i `.bin`.
 - Oltre i 1920×1080 la finestra ingrandisce la pagina in proporzione: le misure dell'interfaccia si decidono a 1920×1080.
-- I pacchetti li costruisce GitHub (`.github/workflows/desktop.yml`) con un'etichetta `v0.3.0` o a mano dal sito. Il numero di versione viene da lì: quello in `package.json` resta `0.0.0`, che vuol dire pacchetto di prova e spegne gli aggiornamenti. Ciò che si legge accanto ai file è `versione.md`.
+- I pacchetti li costruisce GitHub (`.github/workflows/desktop.yml`) con un'etichetta `v0.3.0` o a mano dal sito. Il numero di versione viene da lì: quello in `package.json` resta `0.0.0`, che vuol dire pacchetto di prova e spegne gli aggiornamenti. Ciò che si legge accanto ai file è `versione.md`: prima di pubblicare riscrivi le novità in cima.
 - `identity: "-"` nel `package.json` è la firma locale per Mac: senza, macOS dice che il programma è rovinato e non offre «Apri comunque».
 - Dopo una modifica `--prova` deve dire `"bene": true` e la foto deve mostrare il menu con la casa dietro. Usa un profilo a parte: i progressi di chi gioca non si toccano.
 - Il programma parla solo con GitHub, per gli aggiornamenti (`host-resolver-rules`): Chromium di suo contatta altri siti.
@@ -180,7 +184,7 @@ Ogni passo prende il nome della casa: `bash pipeline/run.sh <casa> <passi>`. Vuo
 
 1. `check.sh` non stampa niente.
 2. `race.mjs` ai tre livelli, nelle case toccate, e `giri.mjs` se hai toccato percorsi o fisica: arrivano tutte e sei. Pochi rientri in pista sono normali; nella villetta di più, perché sugli scalini ci si ribalta apposta.
-3. Se hai toccato la guida, confronta `human.mjs` prima e dopo. Se hai toccato `assetti.js` o `boss.js`, rilancia `bilancio.mjs`, `duelli.mjs` e `sfide.mjs`.
+3. Se hai toccato la guida, confronta `human.mjs` prima e dopo. Se hai toccato `assetti.js` o `boss.js`, rilancia `universali.mjs`, `sfide.mjs` (e copia i tempi) e `storia.mjs`. Se hai toccato i poteri, anche `race.mjs`: fra `colpito` e `lap` il rapporto giusto sta fra uno e due.
 4. Se hai toccato l'immagine, guarda le foto di `play.py` in almeno due stanze; se è codice comune, in almeno due case.
 5. Se hai toccato il disegno, controlla i tempi con T su una scheda vera. Riferimento: Mac con Chrome, 60 fotogrammi al secondo, 10-13 ms a 2139×1122.
 6. Di' cosa non hai provato. Al 24 dicembre 2026 mancano Safari, Firefox, telefoni, un pad Xbox fisico, e un campionato giocato per intero da una persona: velocità, segnale, boss e sfide sono tarati con un guidatore simulato. La vibrazione forte non l'ha ancora sentita nessuno su un controller vero, e l'aggiornamento automatico è stato visto solo su Linux. Suoni e musica sono stati scelti e pareggiati con misure e spettrogrammi, mai ascoltati.

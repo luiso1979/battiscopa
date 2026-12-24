@@ -1,3 +1,13 @@
+**Novità della 0.3.0**
+
+- **Le pile fanno male.** Pallina, biglie e turbo mandano in testacoda chi colpiscono, il latte lascia le gomme bagnate, l'interferenza toglie quasi tutto il segnale. Sono spiegate in «Come si guida».
+- **Assetti da ripensare.** Ogni pezzo dà una cosa e ne toglie un'altra, e due pezzi opposti si aiutano solo a metà. Nessuna combinazione va bene in tutte le case.
+- **La storia si fa dura.** Di casa in casa gli avversari guidano meglio, montano i pezzi giusti e usano le pile al momento giusto.
+- **Boss più cattivi**, ognuno con il suo potere preferito.
+- Villetta contromano: si riparte anche da fermi a metà rampa.
+
+I progressi, i pezzi vinti e i record restano.
+
 | Il tuo computer | Il file da scaricare |
 |---|---|
 | Windows | quello che finisce in `Windows.exe`: si installa e parte. Lo `.zip` è per chi non vuole installare niente |
