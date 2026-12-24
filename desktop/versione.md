@@ -11,4 +11,8 @@
 - **Mac**: trascina Battiscopa in Applicazioni e aprilo. Chiudi l'avviso, vai in *Impostazioni di Sistema*, *Privacy e sicurezza*, scendi fino a *Sicurezza* e premi *Apri comunque*.
 - **Linux**: rendi eseguibile l'AppImage (`chmod +x`) e aprila.
 
-Serve una scheda grafica con i driver aggiornati. Il gioco parte a schermo intero: F11 (su Mac Ctrl+Cmd+F) lo mette in finestra, «Esci dal gioco» è in fondo al menu. Per aggiornarlo installa la versione nuova sopra la vecchia: i progressi restano.
+Serve una scheda grafica con i driver aggiornati. Il gioco parte a schermo intero: F11 (su Mac Ctrl+Cmd+F) lo mette in finestra, «Esci dal gioco» è in fondo al menu.
+
+**Gli aggiornamenti.** Su Windows e Linux il gioco si aggiorna da solo: scarica la versione nuova mentre giochi e la installa quando esci, o subito dal bottone che compare nel menu. Su Mac, e con lo `.zip` di Windows, ti avvisa dal menu e apre questa pagina: installa la nuova sopra la vecchia. I progressi restano sempre.
+
+I file `latest` e `.blockmap` servono agli aggiornamenti automatici: non vanno scaricati a mano.

@@ -1,7 +1,7 @@
 {
   "name": "battiscopa",
   "productName": "Battiscopa",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "description": "Battiscopa, Gran Premio di casa: macchinine radiocomandate dentro case vere",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
@@ -11,6 +11,9 @@
   "scripts": {
     "start": "electron .",
     "pacchetti": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
     "electron": "45.8.2",
@@ -29,7 +32,7 @@
     ],
     "electronLanguages": ["it", "en-US"],
     "npmRebuild": false,
-    "publish": null,
+    "publish": { "provider": "github", "owner": "luiso1979", "repo": "battiscopa" },
     "toolsets": { "appimage": "1.0.3" },
     "win": { "target": ["nsis", "zip"], "icon": "icona.png", "artifactName": "Battiscopa-${version}-Windows.${ext}" },
     "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "deleteAppDataOnUninstall": false, "installerLanguages": ["it_IT"], "language": "1040", "shortcutName": "Battiscopa" },
