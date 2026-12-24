@@ -22,7 +22,25 @@ La macchinina va forte dove arriva il segnale del telecomando. Prima della gara 
 
 Sul banco si cambiano macchina, motore, telaio, gomme, antenna e radio. Ogni pezzo dà qualcosa e toglie qualcosa, e il foglio accanto dice che cosa cambia. La livrea è solo bellezza.
 
-Il campionato attraversa le sette case. In ognuna: il giro di casa, un secondo percorso con passaggi aperti o chiusi, una sfida a tempo da un posto obbligato, e il padrone di casa. Chi lo batte si prende la sua macchinina e apre la casa dopo. I padroni di casa sono persone, viste dall'altezza di una macchinina: ciabatte, stivali, vestaglia. Anche tu sei in casa, dove hai scelto di metterti, e una mano gigante posa la macchinina in griglia. I progressi restano nel browser. In gara libera le case sono tutte aperte; in Opzioni, «Garage: tutto aperto» dà subito tutti i pezzi.
+Il campionato attraversa le sette case. In ognuna: il giro di casa, un secondo percorso con passaggi aperti o chiusi, una sfida a tempo da un posto obbligato, e il padrone di casa. Chi lo batte si prende la sua macchinina e apre la casa dopo. I padroni di casa sono persone, viste dall'altezza di una macchinina: ciabatte, stivali, vestaglia. Anche tu sei in casa, dove hai scelto di metterti, e una mano gigante posa la macchinina in griglia. I progressi restano su quel computer. In gara libera le case sono tutte aperte; in Opzioni, «Garage: tutto aperto» dà subito tutti i pezzi.
+
+## Programma per Windows, Mac e Linux
+
+Nel browser si gioca su https://luiso1979.github.io/battiscopa/ senza installare niente. Chi preferisce un programma trova i pacchetti pronti nella [pagina delle versioni](https://github.com/luiso1979/battiscopa/releases/latest). Dentro c'è lo stesso gioco del sito, a schermo intero e senza browser attorno. Alla prima apertura il computer protesta, perché il programma non è firmato con un certificato a pagamento: che cosa premere è scritto accanto ai file.
+
+F11 (su Mac Ctrl+Cmd+F) passa dallo schermo intero alla finestra, e la volta dopo il programma se lo ricorda. «Esci dal gioco» è in fondo al menu e si preme anche dal controller. I progressi del programma e quelli del browser sono separati.
+
+Per giocare dal televisore con Moonlight: in Sunshine aggiungi un'applicazione con il comando `C:\Users\<nome>\AppData\Local\Programs\battiscopa\Battiscopa.exe`.
+
+Una versione nuova la costruisce GitHub (`.github/workflows/desktop.yml`): crea i pacchetti su Windows, Mac e Linux, li installa, controlla che il gioco parta e li pubblica. Basta un'etichetta:
+
+```
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+Oppure dal sito: Actions, «Programma desktop», «Run workflow» e il numero di versione. Senza numero costruisce e prova, ma non pubblica.
+
+La cornice è Electron e sta in `desktop/`, l'unica cartella con delle dipendenze. Per aprirla senza fare i pacchetti, con Node 22.12 o più recente: `cd desktop && npm install && npm start`.
 
 ## Provarlo in locale
 

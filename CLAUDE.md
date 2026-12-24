@@ -1,10 +1,11 @@
 # Battiscopa, Gran Premio di casa
 
-Gioco di corse nel browser: macchinine radiocomandate dentro case vere, una mappa per casa. WebGPU scritto a mano, fisica propria, suoni registrati, nessuna dipendenza. `game/` è già il gioco, non c'è un build. Comandi del giocatore e panoramica dei file sono in `README.md`.
+Gioco di corse nel browser: macchinine radiocomandate dentro case vere, una mappa per casa. WebGPU scritto a mano, fisica propria, suoni registrati, nessuna dipendenza. `game/` è già il gioco, non c'è un build. `desktop/` è la cornice Electron che lo chiude in un programma per Windows, Mac e Linux. Comandi del giocatore e panoramica dei file sono in `README.md`.
 
 ## Regole
 
 - In `game/` niente librerie, framework, TypeScript, bundler o minificazione: moduli ES serviti così come sono.
+- `npm` e dipendenze stanno solo in `desktop/`. Il gioco capisce di essere nel programma da `window.programma` (`esci()`, `pieno()`): nel sito non c'è, e tutto deve funzionare anche senza.
 - Il gioco non chiama altri siti. Solo file propri con percorsi relativi: online sta sotto `/battiscopa/`, quindi un percorso che inizia con `/` si rompe. Immagini solo JPEG, PNG o WebP, suoni solo MP3.
 - Interfaccia, commenti e messaggi in italiano. Nei commenti del codice niente accenti, nei testi a schermo sì.
 - Il codice è denso, con righe fino a 1.400 caratteri. Fai modifiche mirate, non riformattare i file.
@@ -31,6 +32,9 @@ Gioco di corse nel browser: macchinine radiocomandate dentro case vere, una mapp
 | Fotografare un punto qualsiasi di una casa | `python3 tools_dev/play.py /tmp/x_ 960 540 casa:loft giro:x,y,z,verso x,y,z,campo:nome:3` |
 | Suonare una gara in un file e misurarla (15 s) | `python3 tools_dev/audio.py <casa> <secondi> [rumori] [musica]` → `work/gara_<casa>.wav` |
 | Simulare i controller | `python3 tools_dev/play.py /tmp/x_ 1280 720 file:tools_dev/pad_test.js` |
+| Aprire il programma desktop | `cd desktop && npm install && npm start` (in finestra: `npm start -- --finestra`) |
+| Controllarlo senza scheda grafica (un minuto, foto e `prova.json` nella cartella) | `cd desktop && npx electron . --prova=/tmp/prova`, su Linux senza schermo con `xvfb-run -a` davanti |
+| Costruire i pacchetti del proprio sistema in `desktop/dist/` | `cd desktop && npm run pacchetti` |
 
 `play.py`, `shot.py` e `audio.py` vogliono `playwright` e Chrome. Senza scheda grafica un fotogramma a 960×540 costa 5-20 secondi: usa pochi fotogrammi. `CHROME=percorso` sceglie il browser, `SCHEDA=1` usa la scheda vera. Su macOS non sono mai stati provati.
 
@@ -122,6 +126,17 @@ Aggiungere una casa: modulo in `pipeline/case/`, modulo in `game/src/mappe/`, ri
 - Per far sentire un suono da una casa o dalla gara: `G.ev.push({ t: 'suono', k: nome, p: [x, y, z], v: forza })`.
 - In un modulo di `pipeline/case/` non usare i nomi di `BASE` in `caso.py` (`LUCE`, `RES`, `BUIO`...) per altro: li sostituisci senza volerlo.
 
+## Programma desktop (`desktop/`)
+
+- `main.js` serve `game/` da `app://battiscopa/` e dice lui i tipi dei file (`TIPI`): un'estensione nuova in `game/` va aggiunta lì, altrimenti su Windows può non caricarsi.
+- Nei pacchetti entra tutto `game/`, tranne i `.bin`.
+- Oltre i 1920×1080 la finestra ingrandisce la pagina in proporzione: le misure dell'interfaccia si decidono a 1920×1080.
+- I pacchetti li costruisce GitHub (`.github/workflows/desktop.yml`) con un'etichetta `v0.2.0` o a mano dal sito. Il numero di versione viene da lì: quello in `package.json` vale solo per le prove. Ciò che si legge accanto ai file è `versione.md`.
+- `identity: "-"` nel `package.json` è la firma locale per Mac: senza, macOS dice che il programma è rovinato e non offre «Apri comunque».
+- Dopo una modifica `--prova` deve dire `"bene": true` e la foto deve mostrare il menu con la casa dietro. Usa un profilo a parte: i progressi di chi gioca non si toccano.
+- Il programma non apre connessioni (`host-resolver-rules`): Chromium di suo ne fa.
+- Versioni di Electron bloccate: per aggiornarlo cambia il numero, `npm install`, poi `--prova`. Una versione nuova di Electron è un Chromium nuovo, quindi WebGPU va riprovato.
+
 ## Rifare i dati (`pipeline/`)
 
 Serve prima `assets_src/`, che non è nel repository: `fetch.py` scarica circa 650 MB, `fetch.py <case>` altri 2,5 GB in tutto. Anche `build/`, `tools/`, `work/` e i `.bin` restano fuori da git. L'ambiente è descritto in `README.md`.
@@ -144,6 +159,7 @@ Ogni passo prende il nome della casa: `bash pipeline/run.sh <casa> <passi>`. Vuo
 | oggetti comuni (`props.py`) | `props`, `packdyn`, `impacchetta` |
 | suoni, musica | `suoni.py [comuni o casa]`, `musica.py [brano]`, poi `crediti.py` |
 | livree; tappeti e pavimenti dell'appartamento | solo `liveries`, `rugs` o `floors` |
+| icona del programma desktop | `icona.py` |
 
 - Per le prove `"bake 48 2"` (1-3 minuti su due core), per la versione buona `"bake 192 3"` (circa 10, l'appartamento con `"bake 256 4"`).
 - Un suono nuovo: riga in `suoni.py`, voce in `fonti_suoni.json` (titolo, autore, dove si scarica), licenza CC0 controllata. freesound.org e opengameart.org non vogliono programmi che li scandagliano: `fetch.py suoni` usa le copie su Hugging Face.
