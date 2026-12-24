@@ -6,6 +6,7 @@ export function inv(m) { const a = Float64Array.from(m), o = new Float64Array(16
 export function viewFrom(p, r, u, b) { return new Float32Array([r[0], u[0], b[0], 0, r[1], u[1], b[1], 0, r[2], u[2], b[2], 0, -V.dot(r, p), -V.dot(u, p), -V.dot(b, p), 1]); }
 export function lookAt(p, t, up = [0, 0, 1]) { const b = V.norm(V.sub(p, t)), r = V.norm(V.cross(up, b)); return viewFrom(p, r, V.cross(b, r), b); }
 export function persp(fov, asp, n) { const f = 1 / Math.tan(fov / 2); return new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, 0, -1, 0, 0, n, 0]); } // vicino = 1, infinito = 0
+export function perspStd(fov, asp, n, r) { const f = 1 / Math.tan(fov / 2), k = 1 / (n - r); return new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, r * k, -1, 0, 0, n * r * k, 0]); } // vicino = 0, lontano = 1
 export function ortho(hx, hy, z0, z1) { const d = 1 / (z1 - z0); return new Float32Array([1 / hx, 0, 0, 0, 0, 1 / hy, 0, 0, 0, 0, -d, 0, 0, 0, -z0 * d, 1]); }
 export const mirrorZ = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1]);
 export function planes(m) { const o = []; for (const [i, s] of [[0, 1], [0, -1], [1, 1], [1, -1]]) o.push([m[3] + s * m[i], m[7] + s * m[4 + i], m[11] + s * m[8 + i], m[15] + s * m[12 + i]]); return o; }

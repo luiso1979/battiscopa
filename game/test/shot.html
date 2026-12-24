@@ -1,16 +1,17 @@
-<!DOCTYPE html><meta charset=utf-8><canvas id=c></canvas><script type=module>
-import { initGPU, device, texture, buffer } from '../src/gpu.js';
-import { Renderer } from '../src/renderer.js';
-import { V } from '../src/math.js';
-import { Effects } from '../src/fx.js';
-import { Dynamic } from '../src/dynamic.js';
-import { poseCar, TEAMS, chain, T, RZ, RX, RY } from '../src/carpose.js';
+<!DOCTYPE html><meta charset=utf-8><base href="../"><canvas id=c></canvas><script type=module>
+import { initGPU, device, texture, buffer } from './src/gpu.js';
+import { Renderer } from './src/renderer.js';
+import { V } from './src/math.js';
+import { Effects } from './src/fx.js';
+import { Dynamic } from './src/dynamic.js';
+import { MAPPE, unisci } from './src/mappe.js';
+import { poseCar, TEAMS, chain, T, RZ, RX, RY } from './src/carpose.js';
 window.__checkShaders = true;
-window.boot = async () => { await initGPU(); const R = window.R = new Renderer(document.getElementById('c')); await R.load('../assets/', () => {}); window.D = await new Dynamic().load(R, '../assets/'); window.FXX = await new Effects().load(R, '../assets/'); R.parts.push(D, FXX); return R.chunks.length; };
+window.boot = async (id = 'casa') => { await initGPU(); const M0 = MAPPE.find(m => m.id === id), un = s => { const a = atob(JSON.parse(s)), o = new Uint8Array(a.length); for (let i = 0; i < o.length; i++) o[i] = a.charCodeAt(i); return o; }, get = async u => u.endsWith('.bin') ? new Response(un(await (await fetch(u + '.json')).text())) : fetch(u), M = unisci(M0, await (await fetch(M0.dati + 'casa.json')).json()), R = window.R = new Renderer(document.getElementById('c')); window.D = new Dynamic(); window.FXX = new Effects(); await D.load(R, 'assets/', get); await FXX.load(R); await R.load(M, () => {}, get); D.chiudi(); await D.mappa(M, get); await FXX.mappa(M, get); R.parts.push(D, FXX); return R.chunks.length; };
 window.camera = (p, t, fov, o = {}) => { const b = V.norm(V.sub(p, t)), r = V.norm(V.cross([0, 0, 1], b)); return { pos: p, back: b, right: r, up: V.cross(b, r), fov: fov * Math.PI / 180, focus: V.len(V.sub(p, t)), aperture: 0, ...o }; };
 window.scene = []; window.car = (x, y, z, yaw, team, o = {}) => ({ x, y, z, yaw, team, ...o });
 window.place = () => { D.begin(); const occ = []; scene.forEach((q, i) => { if (q.node) { D.add(q.node, chain(T(q.x, q.y, q.z), RZ(q.yaw ?? 0), RX(q.rx ?? 0), RY(q.ry ?? 0)), 'o' + i, q.layer ?? 0, [1, 1, 1], q.tint ?? [1, 1, 1], q.k ?? 0); return; } const M = chain(T(q.x, q.y, q.z), RZ(q.yaw), RX(q.pitch ?? 0), RY(q.roll ?? 0)); poseCar(D, { M, steer: q.steer ?? 0, wheels: [0, 1, 2, 3].map(j => ({ dz: q.dz?.[j] ?? 0, spin: j * .7 + i, blur: q.blur ?? 0 })), team: q.team, acc: TEAMS[q.team].acc }, 'k' + i); const c = Math.cos(q.yaw), s = Math.sin(q.yaw); occ.push([q.x, q.y, q.z + .042, .13, c, s, 0, .052, -s, c, 0, .118, 0, 0, 1, .026]); for (const [a, b] of [[.066, .086], [-.066, .086], [.066, -.086], [-.066, -.086]]) occ.push([q.x + c * a - s * b, q.y + s * a + c * b, q.z + .032, .036, c, s, 0, .014, -s, c, 0, .027, 0, 0, 1, .030]); }); R.occList = occ; const f = scene.find(q => !q.node); if (f) D.focus = [f.x, f.y, f.z]; R.focusPt = D.focus; };
-window.shoot = async (w, h, cam, n = 8, dt = 0) => { R.opt.scale = 1; R.resize(w, h); R.cut = true; const T = texture(w, h, R.cf, 1 | 16), v = T.createView(); for (let i = 0; i < n; i++) { place(); R.frame(cam, i ? dt : 0, v); await device.queue.onSubmittedWorkDone(); }
+window.shoot = async (w, h, cam, n = 8, dt = 0) => { R.opt.scale = 1; R.layout(w, h); R.cutAll(); const T = texture(w, h, R.cf, 1 | 16), v = T.createView(); for (let i = 0; i < n; i++) { place(); R.frame(cam, i ? dt : 0, v); await device.queue.onSubmittedWorkDone(); }
   const bpr = Math.ceil(w * 4 / 256) * 256, B = device.createBuffer({ size: bpr * h, usage: 9 }), e = device.createCommandEncoder(); e.copyTextureToBuffer({ texture: T }, { buffer: B, bytesPerRow: bpr }, [w, h]); device.queue.submit([e.finish()]); await B.mapAsync(1); const a = new Uint8Array(B.getMappedRange()), o = new Uint8ClampedArray(w * h * 4), s = R.cf === 'bgra8unorm'; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * bpr + x * 4, j = (y * w + x) * 4; o[j] = a[i + (s ? 2 : 0)]; o[j + 1] = a[i + 1]; o[j + 2] = a[i + (s ? 0 : 2)]; o[j + 3] = 255; } const cv = new OffscreenCanvas(w, h); cv.getContext('2d').putImageData(new ImageData(o, w, h), 0, 0); const bl = await cv.convertToBlob({ type: 'image/jpeg', quality: .93 }), u = new Uint8Array(await bl.arrayBuffer()); let q = ''; for (let i = 0; i < u.length; i += 32768) q += String.fromCharCode(...u.subarray(i, i + 32768)); T.destroy(); return btoa(q); };
 window.ready = 1;
 </script>
