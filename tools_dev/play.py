@@ -1,5 +1,5 @@
 """gioca il gioco vero senza finestra. python play.py prefisso larghezza altezza passo passo ...
-passi: act:nome[=valore] | sim:secondi | foto:nome[:fotogrammi] | js:codice | dom:nome"""
+passi: casa:nome | act:nome[=valore] | giro:x,y,z,tx,ty,tz,campo:nome[:fotogrammi] | sim:secondi | foto:nome[:fotogrammi] | js:codice | dom:nome"""
 import os; RADICE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import asyncio, base64, sys, subprocess, time, os
 from playwright.async_api import async_playwright
@@ -8,7 +8,7 @@ P,W,H=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); ST=sys.argv[4:]
 HELP="""
 window.sim=(s,dt=1/60)=>{ const n=Math.round(s/dt); for(let i=0;i<n;i++) app.tick(dt); const c=app.G.cars[0]; return `${app.mode}/${app.G.state} t=${app.G.time.toFixed(1)} s=${c.s.toFixed(1)} v=${c.speed.toFixed(1)} pos=${c.pos} giro=${c.lap}`; };
 window.to=(s,lap=0)=>{ const G=app.G,c=G.cars[0]; let n=0; while((c.lap<lap||c.s<s||c.s>s+3)&&n++<9000) app.tick(1/60); return `${G.state} t=${G.time.toFixed(1)} s=${c.s.toFixed(1)} v=${c.speed.toFixed(1)} pos=${c.pos} giro=${c.lap} z=${c.p[2].toFixed(2)}`; };
-window.foto=async(w,h,n)=>{ const {device,texture}=await import('/src/gpu.js'); const R=app.R; R.opt.scale=+(window.SC??1); R.resize(w,h); const T=texture(w,h,R.cf,1|16),v=T.createView(); const t0=performance.now(); for(let i=0;i<n;i++){ const c=app.tick(1/60); R.frame(c,1/60,v); await device.queue.onSubmittedWorkDone(); } const ms=(performance.now()-t0)/n;
+window.foto=async(w,h,n)=>{ const {device,texture}=await import('/src/gpu.js'); const R=app.R; app.fit=()=>{ R.opt.scale=+(window.SC??1); R.layout(w,h,app.nv,app.o.dir); }; app.fit(); const T=texture(w,h,R.cf,1|16),v=T.createView(); const t0=performance.now(); for(let i=0;i<n;i++){ const c=app.tick(1/60); app.draw(c,1/60,v); await device.queue.onSubmittedWorkDone(); } const ms=(performance.now()-t0)/n;
  const bpr=Math.ceil(w*4/256)*256,B=device.createBuffer({size:bpr*h,usage:9}),e=device.createCommandEncoder(); e.copyTextureToBuffer({texture:T},{buffer:B,bytesPerRow:bpr},[w,h]); device.queue.submit([e.finish()]); await B.mapAsync(1); const a=new Uint8Array(B.getMappedRange()),o=new Uint8ClampedArray(w*h*4),s=R.cf==='bgra8unorm'; for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*bpr+x*4,j=(y*w+x)*4;o[j]=a[i+(s?2:0)];o[j+1]=a[i+1];o[j+2]=a[i+(s?0:2)];o[j+3]=255;} const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').putImageData(new ImageData(o,w,h),0,0); cv.id='foto'; cv.style='position:fixed;inset:0;width:100%;height:100%;z-index:-1'; document.getElementById('foto')?.remove(); document.getElementById('c').style.visibility='hidden'; document.body.prepend(cv); document.body.style.background='none'; T.destroy(); return ms.toFixed(0)+' ms'; };
 """
 async def main():
@@ -23,6 +23,9 @@ async def main():
         for s in ST:
             k,_,v=s.partition(':'); t=time.time()
             if k=='act': a,_,x=v.partition('='); r=await pg.evaluate("([a,x])=>{app.act(a,x||undefined);return app.mode}",[a,x])
+            elif k=='casa': r=await pg.evaluate(f"app.apri('{v}').then(()=>app.M.nome+' '+(app.R.J.chunks.reduce((a,c)=>a+c.n,0)/3|0)+' triangoli')")
+            elif k=='giro': # ripresa libera della casa, senza cruscotto
+                a,n,*q=v.split(':'); a=[float(t) for t in a.split(',')]; r=await pg.evaluate(f"""(async()=>{{ const V=app.gio[0].C,t0=V.tour; app.mode='menu'; app.back='menu'; app.ui.viste(1); app.nv=1; V.tour=()=>({{...V.basis({a[:3]},{a[3:6]}),fov:{a[6]}*Math.PI/180,focus:{a[7] if len(a)>7 else 2.2},aperture:{a[8] if len(a)>8 else 1.2},shutter:0,fade:1,at:{a[3:6]}}}); document.body.dataset.s='foto'; document.querySelectorAll('.foglio').forEach(e=>e.hidden=true); app.R.cutAll(); const ms=await foto({W},{H},{q[0] if q else 6}); V.tour=t0; return ms; }})()"""); await pg.wait_for_timeout(60); await pg.screenshot(path=f'{P}{n}.jpg',type='jpeg',quality=90)
             elif k=='sim': r=await pg.evaluate(f'sim({v})')
             elif k=='to': r=await pg.evaluate(f'to({v})')
             elif k=='file': r=await pg.evaluate('(async()=>{'+open(v).read()+'})()')

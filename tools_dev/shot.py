@@ -1,4 +1,4 @@
-"""foto del gioco senza finestra. python shot.py uscita larghezza fotogrammi "x,y,z,tx,ty,tz,fov[,apertura]" ..."""
+"""foto del gioco senza finestra. python shot.py uscita larghezza fotogrammi "x,y,z,tx,ty,tz,fov[,apertura]" ...   (CASA=loft per un'altra casa)"""
 import os; RADICE=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import asyncio, base64, sys, subprocess, time, json, os
 from playwright.async_api import async_playwright
@@ -12,7 +12,7 @@ async def main():
             t=m.text[:420]
             if t not in seen and len(seen)<5 and m.type!='warning': seen.add(t); print('·',m.type,t,flush=True)
         pg.on('console',log); pg.on('pageerror',lambda e:print('! ',str(e)[:900],flush=True)); await pg.goto(os.environ.get('URL','http://localhost:8123/test/shot.html')); await pg.wait_for_function('window.ready===1'); t=time.time()
-        n=await pg.evaluate('boot()'); print('caricato',n,f'{time.time()-t:.1f}s',flush=True)
+        n=await pg.evaluate(f"boot('{os.environ.get('CASA','casa')}')"); print('caricato',n,f'{time.time()-t:.1f}s',flush=True)
         if PRE: print(await pg.evaluate(PRE))
         for i,c in enumerate(CAMS):
             t=time.time(); s=await pg.evaluate(f"shoot({W},{H},camera({c[:3]},{c[3:6]},{c[6] if len(c)>6 else 62},{{aperture:{c[7] if len(c)>7 else 0}}}),{N})"); open(OUT.replace('.jpg',f'_{i}.jpg'),'wb').write(base64.b64decode(s)); print('foto',i,f'{time.time()-t:.1f}s',flush=True)

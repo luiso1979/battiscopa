@@ -1,0 +1,4 @@
+// griglia dei solidi all'altezza di una macchinina: node occ.mjs casa out.json quota
+import { apri } from './apri.mjs'; import fs from 'fs';
+const [casa, out, base = '0'] = process.argv.slice(2), { W, M } = await apri(casa), P = .025, [x0, y0, w, h] = M.dim, nx = Math.round(w / P), ny = Math.round(h / P), b = +base, A = Buffer.alloc(nx * ny), Z = new Float32Array(nx * ny), g = {};
+for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = x0 + (i + .5) * P, y = y0 + (j + .5) * P, q = W.ground(x, y, b + .3, g); Z[j * nx + i] = q.z; let s = q.z < b - .5 || q.z > b + .22 ? 1 : 0; for (const z of [.025, .055, .085]) if (W.sdf(x, y, q.z + z) < .012) s = 1; A[j * nx + i] = s; } fs.writeFileSync(out + '.a', A); fs.writeFileSync(out + '.z', Buffer.from(Z.buffer)); fs.writeFileSync(out, JSON.stringify({ nx, ny, P, x0, y0 })); console.log(casa, nx, ny);

@@ -1,5 +1,5 @@
-import { readFileSync } from 'fs'; import { loadPack } from '../game/src/pack.js'; import { World } from '../game/src/world.js'; import { Car, H, Prop, carProp } from '../game/src/physics.js';
-const W = World.from(await loadPack(new URL('../game/assets/urti.bin.json', import.meta.url), async u => new Response(Buffer.from(JSON.parse(readFileSync(u, 'utf8')), 'base64')))); const F = new World(new Int8Array(8).fill(127), { n: [2, 2, 2], o: [0, 0, 0], s: 1 }); F.rug = () => null; F.ground = (x, y, z, o) => { o.z = 0; o.nx = o.ny = 0; o.nz = 1; o.k = 0; return o; };
+import { apri, piano } from './apri.mjs'; import { Car, H, Prop, carProp } from '../game/src/physics.js';
+const { W } = await apri('casa'); const F = piano();
 const run = (c, t, f) => { for (let i = 0; i < t / H; i++) { f?.(c, i * H); c.step(); } };
 let c = new Car(F, 0); c.place(0, 0, 0); run(c, 1); console.log('ferma: z', c.p[2].toFixed(4), 'v', Math.hypot(...c.v).toExponential(1), 'dz', c.wheels.map(w => w.dz.toFixed(4)).join(' '));
 let t3 = 0; c.inp.thr = 1; run(c, 3, (c, t) => { if (!t3 && c.speed > 3) t3 = t; }); console.log('0-3 m/s', t3.toFixed(2), 's; velocita dopo 3 s', c.speed.toFixed(2)); let y0 = c.p[1], v0 = c.speed; c.inp.thr = 0; c.inp.brk = 1; let ts = 0; run(c, 3, (c, t) => { if (!ts && c.speed < .1) ts = t; }); console.log('frenata da', v0.toFixed(1), 'm/s:', (c.p[1] - y0).toFixed(2), 'm in', ts.toFixed(2), 's');
