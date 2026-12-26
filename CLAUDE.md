@@ -192,7 +192,7 @@ Ogni passo prende il nome della casa: `bash pipeline/run.sh <casa> <passi>`. Vuo
 3. Se hai toccato la guida, confronta `human.mjs` prima e dopo. Se hai toccato `assetti.js` o `boss.js`, rilancia `universali.mjs`, `sfide.mjs` (e copia i tempi) e `storia.mjs`. Se hai toccato i poteri, anche `race.mjs`: fra `colpito` e `lap` il rapporto giusto sta fra uno e due.
 4. Se hai toccato l'immagine, guarda le foto di `play.py` in almeno due stanze; se è codice comune, in almeno due case.
 5. Se hai toccato le schermate, `menu_test.js` a 1280×720, 1920×1080 e 844×390. Se hai toccato il disegno, controlla i tempi con T su una scheda vera. Riferimento: Mac con Chrome, 60 fotogrammi al secondo, 10-13 ms a 2139×1122.
-6. Di' cosa non hai provato. Al 24 dicembre 2026 mancano Safari, Firefox, telefoni, un pad Xbox fisico, e un campionato giocato per intero da una persona: velocità, segnale, boss e sfide sono tarati con un guidatore simulato. La vibrazione forte non l'ha ancora sentita nessuno su un controller vero. L'aggiornamento automatico funziona nelle prove di GitHub su Windows e Linux (dalla 0.2.0 alla 0.3.0). Suoni e musica sono stati scelti e pareggiati con misure e spettrogrammi, mai ascoltati.
+6. Di' cosa non hai provato. Al 24 dicembre 2026 mancano Safari, Firefox, telefoni, un pad Xbox fisico, e un campionato giocato per intero da una persona: velocità, segnale, boss e sfide sono tarati con un guidatore simulato. La vibrazione forte non l'ha ancora sentita nessuno su un controller vero. L'aggiornamento automatico funziona nelle prove di GitHub su Windows e Linux (dalla 0.2.0 alla 0.4.0). Suoni e musica sono stati scelti e pareggiati con misure e spettrogrammi, mai ascoltati.
 
 ## Versioni online
 
