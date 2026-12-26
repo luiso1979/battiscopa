@@ -23,6 +23,11 @@ __MACOSX/
 __pycache__/
 *.pyc
 
+# Claude Code: impostazioni di una persona sola
+/.claude/settings.local.json
+/.claude/worktrees/
+/CLAUDE.local.md
+
 # Programma desktop: Electron e pacchetti costruiti
 /desktop/node_modules/
 /desktop/dist/
