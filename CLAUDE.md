@@ -23,6 +23,8 @@ Gioco di corse nel browser: macchinine radiocomandate dentro case vere, una mapp
 | Controllare fisica e derapata | `node tools_dev/phys.mjs`, `node tools_dev/drift.mjs` |
 | Controllare che la pista non tocchi i mobili | `node tools_dev/line.mjs <casa>` |
 | Correre tutti i giri di una casa, anche i secondi e i contromano | `node tools_dev/giri.mjs [case] [livelli] [motore di tutti]` |
+| Misurare le salite: quanto ci mette chi riparte da fermo (10 s) | `node tools_dev/salite.mjs [case]` |
+| Vedere dove e perché le macchine vengono rimesse in pista | `node tools_dev/rimessi.mjs <casa[:giro]> [livello] [gare] [motore] [tutto]` |
 | Provare ogni assetto in ogni posto (modello veloce, 5-10 s a casa) | `node tools_dev/bilancio.mjs [case]` |
 | Controllare che nessuna combinazione di macchina e pezzi vada bene dappertutto (20 s) | `node tools_dev/universali.mjs [passo] [prove.json]` |
 | Correre tutta la storia con un guidatore simulato: quante volte si passa ogni tappa (10 min) | `node tools_dev/storia.mjs <livello> <gare> [case]` |
